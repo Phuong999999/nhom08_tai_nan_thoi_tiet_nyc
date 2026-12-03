@@ -91,41 +91,19 @@ quy_tac_chuan_hoa:
    CON_LAI:
     - UNKNOWN
     - OTHER
-
-  du_lieu_thoi_tiet:
-    ky_tu_thieu_noaa: ["", "NaN", "None", "*"]
-    ky_tu_vet_mua_tuyet: "T" # Trace (lượng mưa/tuyết rất nhỏ không đo được)
-    gia_tri_thay_the_trace: 0.001
-    hau_to_can_loai_bo: ["s", "V"] # Ký tự nghi ngờ (suspect) hoặc biến thiên (variable) trong chuỗi số của NOAA
-
-    xu_ly_tung_cot:
-      HourlyPrecipitation:
-        kieu_du_lieu: "float"
-        gia_tri_thieu: 0.0
-      HourlyVisibility:
-        kieu_du_lieu: "float"
-        phuong_phap_dien_thieu: "ffill_bfill" # Nội suy theo giờ liền kề
-      HourlyWindSpeed:
-        kieu_du_lieu: "float"
-        phuong_phap_dien_thieu: "ffill_bfill"
-      DailySnowDepth:
-        kieu_du_lieu: "float"
-        gia_tri_thieu: 0.0
-      HourlyPresentWeatherType:
-        kieu_du_lieu: "str"
-        gia_tri_thieu: "NONE"
-        tach_ma_thoi_tiet: true # Tách chuỗi mã METAR (vd: "RA:02 BR:1") để trích xuất hiện tượng mưa/tuyết/sương mù
+ du_lieu_thoi_tiet:
+  ky_tu_thieu: ["", "NaN", "None", "*"]
 
 nguong_phan_tich:
  luong_mua (HourlyPrecipitation):
-  don_vi: mm/h
+  don_vi: "mm/h"
   mua_nhe_toi_da: 0.5 #o duoi nguong thi coi la anh huong khong dang ke
  tam_nhin_xa (HourlyVisibility):
-  don_vi: km
+  don_vi: "km"
   tam_nhin_toi_thieu: 1.6 #o tren nguong thi coi la anh huong khong dang ke
  toc_do_gio (HourlyWindSpeed): 
-  don_vi: m/s
+  don_vi: "m/s"
   gio_nhe_toi_da: 12 #o duoi nguong thi coi la anh huong khong dang ke
  do_day_tuyet (DailySnowDepth):
-  don_vi: mm
+  don_vi: "mm"
   tuyet_mong_toi_da: 10 #o duoi nguong thi coi la anh huong khong dang ke
