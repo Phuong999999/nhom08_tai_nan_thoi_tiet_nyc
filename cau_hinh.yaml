@@ -1,0 +1,131 @@
+du_an:
+ ten: "tai_nan_thoi_tiet_nyc"
+ seed: 8
+ 
+duong_dan:
+ raw:
+  tai_nan: data/raw/Motor_Vehicle_Collisions_-_Crashes.csv
+  thoi_tiet: data/raw/LCD_USW00094728_2022.csv
+ processed:
+  tai_nan_sach: data/processed/tai_nan_sach.csv
+  thoi_tiet_sach: data/processed/thoi_tiet_sach.csv
+  du_lieu_hop_nhat: data/processed/du_lieu_hop_nhat.csv
+ ket_qua:
+  thu_muc_goc: ket_qua
+  bang: ket_qua/bang
+  bieu_do: ket_qua/bieu_do
+  tom_tat: ket_qua/tom_tat.json
+
+nap_du_lieu:
+ cot_tai_nan:
+  - CRASH DATE
+  - CRASH TIME
+  - NUMBER OF PERSONS INJURED
+  - NUMBER OF PERSONS KILLED
+  - NUMBER OF PEDESTRIANS INJURED
+  - NUMBER OF PEDESTRIANS KILLED
+  - NUMBER OF CYCLIST INJURED
+  - NUMBER OF CYCLIST KILLED
+  - NUMBER OF MOTORIST INJURED
+  - NUMBER OF MOTORIST KILLED
+  - VEHICLE TYPE CODE 1
+  - VEHICLE TYPE CODE 2
+  - VEHICLE TYPE CODE 3
+  - VEHICLE TYPE CODE 4
+  - VEHICLE TYPE CODE 5
+ cot_thoi_tiet:
+  - DATE
+  - HourlyPrecipitation
+  - HourlyVisibility
+  - HourlyWindSpeed
+  - HourlyPresentWeatherType
+  - DailySnowDepth
+
+quy_tac_chuan_hoa:
+ thoi_gian:
+  dinh_dang_ngay_tai_nan: "mm/dd/yyyy"
+  dinh_dang_gio_tai_nan: "H:M"
+  dinh_dang_ngay_gio_thoi_tiet: "yyyy-mm-ddTHH:MM:SS"
+ du_lieu_tai_nan:
+  cac_cot_ap_dung:
+   - NUMBER OF PERSONS INJURED
+   - NUMBER OF PERSONS KILLED
+   - NUMBER OF PEDESTRIANS INJURED
+   - NUMBER OF PEDESTRIANS KILLED
+   - NUMBER OF CYCLIST INJURED
+   - NUMBER OF CYCLIST KILLED
+   - NUMBER OF MOTORIST INJURED
+   - NUMBER OF MOTORIST KILLED
+  gia_tri_thieu: 0
+  kieu_du_lieu: "int"
+ phan_loai_phuong_tien:
+  cac_cot_ap_dung:
+   - VEHICLE TYPE CODE 1
+   - VEHICLE TYPE CODE 2
+   - VEHICLE TYPE CODE 3
+   - VEHICLE TYPE CODE 4
+   - VEHICLE TYPE CODE 5
+  chuan_hoa_chuoi: "str.lower().strip()"
+  chia_theo_nhom: #chia nhom cac gia tri pho bien trong bang so lieu
+   XE_CON_CA_NHAN:
+    - SEDAN
+    - 4 DR SEDAN
+    - PASSENGER VEHICLE
+    - STATION WAGON/SPORT UTILITY VEHICLE
+    - SPORT UTILITY / STATION WAGON
+   XE_DICH_VU:
+    - TAXI
+    - LIVERY VEHICLE
+   XE_BAN_TAI_VAN:
+    - PICK-UP TRUCK
+    - VAN
+   XE_TAI_DAU_KEO:
+    - BOX TRUCK
+    - TRACTOR TRUCK DIESEL
+    - LARGE COM VEH(6 OR MORE TIRES)
+    - SMALL COM VEH(4 TIRES)
+   XE_BUYT:
+    - BUS
+   XE_HAI_BANH:
+    - BIKE
+   CON_LAI:
+    - UNKNOWN
+    - OTHER
+
+  du_lieu_thoi_tiet:
+    ky_tu_thieu_noaa: ["", "NaN", "None", "*"]
+    ky_tu_vet_mua_tuyet: "T" # Trace (lượng mưa/tuyết rất nhỏ không đo được)
+    gia_tri_thay_the_trace: 0.001
+    hau_to_can_loai_bo: ["s", "V"] # Ký tự nghi ngờ (suspect) hoặc biến thiên (variable) trong chuỗi số của NOAA
+
+    xu_ly_tung_cot:
+      HourlyPrecipitation:
+        kieu_du_lieu: "float"
+        gia_tri_thieu: 0.0
+      HourlyVisibility:
+        kieu_du_lieu: "float"
+        phuong_phap_dien_thieu: "ffill_bfill" # Nội suy theo giờ liền kề
+      HourlyWindSpeed:
+        kieu_du_lieu: "float"
+        phuong_phap_dien_thieu: "ffill_bfill"
+      DailySnowDepth:
+        kieu_du_lieu: "float"
+        gia_tri_thieu: 0.0
+      HourlyPresentWeatherType:
+        kieu_du_lieu: "str"
+        gia_tri_thieu: "NONE"
+        tach_ma_thoi_tiet: true # Tách chuỗi mã METAR (vd: "RA:02 BR:1") để trích xuất hiện tượng mưa/tuyết/sương mù
+
+nguong_phan_tich:
+ luong_mua (HourlyPrecipitation):
+  don_vi: mm/h
+  mua_nhe_toi_da: 0.5 #o duoi nguong thi coi la anh huong khong dang ke
+ tam_nhin_xa (HourlyVisibility):
+  don_vi: km
+  tam_nhin_toi_thieu: 1.6 #o tren nguong thi coi la anh huong khong dang ke
+ toc_do_gio (HourlyWindSpeed): 
+  don_vi: m/s
+  gio_nhe_toi_da: 12 #o duoi nguong thi coi la anh huong khong dang ke
+ do_day_tuyet (DailySnowDepth):
+  don_vi: mm
+  tuyet_mong_toi_da: 10 #o duoi nguong thi coi la anh huong khong dang ke
