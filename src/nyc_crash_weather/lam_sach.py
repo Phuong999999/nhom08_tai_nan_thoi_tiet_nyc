@@ -90,3 +90,8 @@ def _chon_bo_lam_sach(df: pd.DataFrame) -> BoLamSachDuLieu:
     if "CRASH DATE" in df.columns and "CRASH TIME" in df.columns:
         return TaiNan(cau_hinh)
     return ThoiTiet(cau_hinh)
+
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
+    """Tinh va tra ve dict ten chi so thong ke (gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa) -> so luong cua bo du lieu sau lam sach"""
+    bo_lam_sach = BoLamSachDuLieu()
+    return bo_lam_sach.tinh_thong_ke(truoc, sau) ##truoc, sau: bang ten bang du lieu thuc te
