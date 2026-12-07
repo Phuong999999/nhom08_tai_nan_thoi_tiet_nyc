@@ -1,0 +1,94 @@
+seed: 8
+
+duong_dan:
+ raw:
+  tai_nan: data/raw/Motor_Vehicle_Collisions_-_Crashes.csv
+  thoi_tiet: data/raw/LCD_USW00094728_2022.csv
+ external:
+ interim:
+  tai_nan_loc: data/interim/tai_nan_loc.csv
+  thoi_tiet_loc: data/interim/thoi_tiet_loc.csv
+ processed:
+  tai_nan_sach: data/processed/tai_nan_sach.csv
+  thoi_tiet_sach: data/processed/thoi_tiet_sach.csv
+ ket_qua:
+  hinh: ket_qua/hinh
+  bang: ket_qua/bang
+  tom_tat: ket_qua/tom_tat.json
+  nhat_ky: nhat_ky.log
+
+danh_sach_cot:
+ cot_tai_nan:
+  - CRASH DATE
+  - CRASH TIME
+  - NUMBER OF PERSONS INJURED
+  - NUMBER OF PERSONS KILLED
+  - VEHICLE TYPE CODE 1
+  - VEHICLE TYPE CODE 2
+  - VEHICLE TYPE CODE 3
+  - VEHICLE TYPE CODE 4
+  - VEHICLE TYPE CODE 5
+ cot_thoi_tiet:
+  - DATE
+  - HourlyPrecipitation
+  - HourlyVisibility
+  - HourlyWindSpeed
+  - HourlyPresentWeatherType
+  - DailySnowDepth
+
+quy_tac_chuan_hoa:
+ thoi_gian:
+  ngay: dd/mm/yyyy
+  gio: H:M
+ du_lieu_tai_nan:
+  cac_cot_ap_dung:
+   - NUMBER OF PERSONS INJURED
+   - NUMBER OF PERSONS KILLED
+  kieu_du_lieu: int
+ phan_loai_phuong_tien:
+  cac_cot_ap_dung:
+   - VEHICLE TYPE CODE 1
+   - VEHICLE TYPE CODE 2
+   - VEHICLE TYPE CODE 3
+   - VEHICLE TYPE CODE 4
+   - VEHICLE TYPE CODE 5
+  chuan_hoa_chuoi: str.lower().strip()
+  chia_theo_nhom: #chia nhom cac gia tri pho bien trong bang so lieu
+   XE_CON_CA_NHAN:
+    - SEDAN
+    - 4 DR SEDAN
+    - PASSENGER VEHICLE
+    - STATION WAGON/SPORT UTILITY VEHICLE
+    - SPORT UTILITY / STATION WAGON
+   XE_DICH_VU:
+    - TAXI
+    - LIVERY VEHICLE
+   XE_BAN_TAI_VAN:
+    - PICK-UP TRUCK
+    - VAN
+   XE_TAI_DAU_KEO:
+    - BOX TRUCK
+    - TRACTOR TRUCK DIESEL
+    - LARGE COM VEH(6 OR MORE TIRES)
+    - SMALL COM VEH(4 TIRES)
+   XE_BUYT:
+    - BUS
+   XE_HAI_BANH:
+    - BIKE
+   CON_LAI:
+    - UNKNOWN
+    - OTHER
+
+nguong:
+ luong_mua: #HourlyPrecipitation
+  don_vi: mm/h
+  mua_nhe_toi_da: 0.5 #o duoi nguong thi coi la anh huong khong dang ke
+ tam_nhin_xa: #HourlyVisibility
+  don_vi: km
+  tam_nhin_toi_thieu: 1.6 #o tren nguong thi coi la anh huong khong dang ke
+ toc_do_gio: #HourlyWindSpeed 
+  don_vi: m/s
+  gio_nhe_toi_da: 12 #o duoi nguong thi coi la anh huong khong dang ke
+ do_day_tuyet: #DailySnowDepth
+  don_vi: mm
+  tuyet_mong_toi_da: 10 #o duoi nguong thi coi la anh huong khong dang ke
