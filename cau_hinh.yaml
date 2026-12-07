@@ -5,6 +5,7 @@ duong_dan:
   tai_nan: data/raw/Motor_Vehicle_Collisions_-_Crashes.csv
   thoi_tiet: data/raw/LCD_USW00094728_2022.csv
  external:
+  bang_don_vi: lcdv2_DOCUMENTATION.pdf
  interim:
   tai_nan_loc: data/interim/tai_nan_loc.csv
   thoi_tiet_loc: data/interim/thoi_tiet_loc.csv

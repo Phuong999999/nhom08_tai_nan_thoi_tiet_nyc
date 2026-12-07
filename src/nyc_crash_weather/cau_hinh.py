@@ -4,12 +4,12 @@ from pathlib import Path
 THU_MUC_GOC = Path(".")
 KHOA_BAT_BUOC = ('duong_dan', 'nguong', 'danh_sach_cot', 'quy_tac_chuan_hoa', 'seed')
 KHOA_DUONG_DAN = {'raw': ('tai_nan', 'thoi_tiet'),
-                  'external': (),
+                  'external': ('bang_don_vi',),
                   'interim': ('tai_nan_loc', 'thoi_tiet_loc'),
                   'processed': ('tai_nan_sach', 'thoi_tiet_sach'),
                   'ket_qua': ('hinh', 'bang', 'tom_tat', 'nhat_ky')}
 
-def doc_yaml(duong_dan):
+def doc_yaml(duong_dan:Path) -> dict:
     """Lay du lieu tu file yaml. Tra ve 1 dict (tra ve {} neu file rong).
     Bao loi neu du lieu doc duoc khong phai dict"""
     with duong_dan.open("r",encoding="utf-8") as f:
@@ -30,7 +30,7 @@ class CauHinhDuAn:
         self.seed = seed
 
     @staticmethod
-    def kiem_tra_duong_dan(duong_dan):
+    def kiem_tra_duong_dan(duong_dan: dict) -> None:
         """Kiem tra dict duong_dan co du 5 khoa: (raw, external, interim, processed, ket_qua) va noi dung cac khoa.
         Bao loi neu thieu noi dung hoac sai kieu du lieu"""
         if not isinstance(duong_dan,dict):
@@ -40,17 +40,18 @@ class CauHinhDuAn:
                 raise ValueError(f"Dict duong_dan thieu khoa {k}")
             for h in KHOA_DUONG_DAN[k]:
                 if h not in duong_dan[k]:
-                    raise ValueError(f"Thieu duong dan {h}")
+                    print(h)
+                    raise ValueError(f"Thieu duong dan {h} trong {k}")
 
     @staticmethod
-    def kiem_tra_seed(seed):
+    def kiem_tra_seed(seed: any) -> None:
         """Kiem tra seed co dung dinh dang int khong.
         Bao loi neu khong"""
         if  not isinstance(seed,int):
             raise ValueError(f"Seed khong phai int, dang co kieu du lieu {type(seed)}")
         
     @staticmethod
-    def kiem_tra_khoa(cau_hinh):
+    def kiem_tra_khoa(cau_hinh: any) -> None:
         """Kiem tra cau hinh co du cac khoa theo yeu cau khong, 
         kiem tra cac khoa dung dinh dang chua"""
         if not cau_hinh: #cau_hinh la dict rong
@@ -62,7 +63,7 @@ class CauHinhDuAn:
         CauHinhDuAn.kiem_tra_seed(cau_hinh['seed'])
 
     @classmethod
-    def tu_yaml(cls,duong_dan):
+    def tu_yaml(cls,duong_dan: Path) -> 'CauHinhDuAn':
         """Khoi tao doi tuong cua CauHinhDuAn tu duong dan cua cau_hinh.yaml"""
         cau_hinh=doc_yaml(duong_dan)
         CauHinhDuAn.kiem_tra_khoa(cau_hinh)
