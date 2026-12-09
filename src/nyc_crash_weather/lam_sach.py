@@ -12,17 +12,11 @@ class TaiNan(BoLamSachDuLieu):
         cot_bat_buoc = self.cau_hinh.danh_sach_cot.get("cot_tai_nan", [])
         self.kiem_tra_dau_vao(df, cot_bat_buoc)
         kq = df.copy()
-        kq = self._loc_2022(kq)
         kq = self._chuan_hoa_thoi_gian(kq)
         kq = self._xoa_ban_ghi_trung(kq)
         kq = self._chuan_hoa_so(kq)
         kq = self._chuan_hoa_chuoi(kq)
         return kq
-
-    def _loc_2022(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Chi giu lai nam 2022"""
-        nam_2022 = df["CRASH DATE"].astype("string").str.endswith("/2022", na=False)
-        return df.loc[nam_2022].copy()
     
     def _chuan_hoa_thoi_gian(self, df: pd.DataFrame) -> pd.DataFrame:
         """Chuan hoa ngay, gio cho 2 cot date va time"""
@@ -44,7 +38,7 @@ class TaiNan(BoLamSachDuLieu):
         cot_so = ["NUMBER OF PERSONS INJURED", "NUMBER OF PERSONS KILLED"]
         for cot in cot_so:
             if cot in df.columns:
-                df[cot] = pd.to_numeric(df[cot], errors="coerce")
+                df[cot] = pd.to_numeric(df[cot], errors="coerce").astype("Int64")
                 df.loc[df[cot] < 0, cot] = pd.NA
         return df
 
@@ -183,6 +177,7 @@ class ThoiTiet(BoLamSachDuLieu):
                 khong_dang_ke = df[cot] <= gia_tri
             else:
                 khong_dang_ke = df[cot] >= gia_tri
+            print(cot, "nguong:", gia_tri, "so dong thanh 0:", int(khong_dang_ke.sum()))
             df.loc[khong_dang_ke, cot] = 0.0
         return df
     
@@ -243,12 +238,11 @@ def _dem_danh_muc_chuan_hoa(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
     cot_chung = truoc.columns.intersection(sau.columns)
     dong_chung = truoc.index.intersection(sau.index)
     for cot in cot_chung:
-        for dong in dong_chung:
-            o_truoc = truoc.loc[dong, cot]
-            o_sau = sau.loc[dong, cot]
-            if pd.notna(o_truoc) and pd.notna(o_sau):
-                if o_truoc != o_sau: ## chinh sua neu khac quy tac lam sach
-                    danh_muc_chuan_hoa += 1
+        o_truoc = truoc.loc[dong_chung, cot]
+        o_sau = sau.loc[dong_chung, cot]
+        if str(o_sau.dtype) in ("object", "string", "category"):
+            thay_doi = o_truoc.notna() & o_sau.notna() & (o_truoc != o_sau)
+            danh_muc_chuan_hoa += int(thay_doi.sum())
     return danh_muc_chuan_hoa
 
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
