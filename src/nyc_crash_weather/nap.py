@@ -19,5 +19,5 @@ class NapTuCsv(BoNapDuLieu):
 
 def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     """Doc du lieu tu duong dan, tra ve DataFrame"""
-    bo_nap = NapTuCsv
+    bo_nap = NapTuCsv()
     return bo_nap.nap(duong_dan)
