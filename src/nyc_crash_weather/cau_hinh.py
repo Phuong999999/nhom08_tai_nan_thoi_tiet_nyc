@@ -34,7 +34,7 @@ class CauHinhDuAn:
         """Kiem tra dict duong_dan co du 5 khoa: (raw, external, interim, processed, ket_qua) va noi dung cac khoa.
         Bao loi neu thieu noi dung hoac sai kieu du lieu"""
         if not isinstance(duong_dan,dict):
-            raise ValueError(f"Duong dan khong phai dict, dang co kieu du lieu {type(duong_dan)}")
+            raise CauHinhError(f"Duong dan khong phai dict, dang co kieu du lieu {type(duong_dan)}")
         for k in KHOA_DUONG_DAN.keys():
             if k not in duong_dan:
                 raise ValueError(f"Dict duong_dan thieu khoa {k}")
@@ -68,14 +68,20 @@ class CauHinhDuAn:
         CauHinhDuAn.kiem_tra_khoa(cau_hinh)
         return cls(*[cau_hinh[k] for k in KHOA_BAT_BUOC])
 
+    def __str__(self):
+        dong=[f"Seed: {self.seed}",
+              f"Cac nhom duong dan: {list(self.duong_dan.keys())}",
+              f"Cac nguong phan tich: {list(self.nguong.keys())}",
+              "Danh sach cot:",]
+        for k in self.danh_sach_cot.keys():
+            dong.append(f"  {k}:")
+            for h in self.danh_sach_cot[k]:
+                dong.append(f"    - {h}")
+        return "\n".join(dong)
+
+
 if __name__ == "__main__":
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
     print("Doc va kiem tra cau hinh thanh cong!")
-    print("Seed:", cau_hinh.seed)
-    print("Cac nhom duong dan:", list(cau_hinh.duong_dan.keys()))
-    print("Cac nguong phan tich:", list(cau_hinh.nguong.keys()))
-    print("Cac cot su dung:")
-    for k in cau_hinh.danh_sach_cot.keys():
-        print(" " + k + ":")
-        for h in cau_hinh.danh_sach_cot[k]:
-            print("  - " + h)
+    print(cau_hinh)
+    
