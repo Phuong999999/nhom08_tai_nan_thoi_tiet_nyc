@@ -146,6 +146,7 @@ class ThoiTiet(BoLamSachDuLieu):
         return -1
 
     def _chon_theo_dieu_kien(self, *, dong_cu: dict, dong_moi: dict) -> dict:
+        """Chon dong thoi tiet de giu lai theo thu tu uu tien cua dieu kien."""
         #Dieu_kien: (ten_cot, chon_lon_hon)
         dieu_kien = [
             ("HourlyPrecipitation", True),  #1. Chon luong mua chon nhieu hon
@@ -179,7 +180,6 @@ class ThoiTiet(BoLamSachDuLieu):
                 khong_dang_ke = df[cot] <= gia_tri
             else:
                 khong_dang_ke = df[cot] >= gia_tri
-            print(cot, "nguong:", gia_tri, "so dong thanh 0:", int(khong_dang_ke.sum()))
             df.loc[khong_dang_ke, cot] = 0.0
         return df
     
@@ -206,16 +206,17 @@ def _chon_bo_lam_sach(df: pd.DataFrame) -> BoLamSachDuLieu:
     return ThoiTiet(cau_hinh)
 
 def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Goi lam sach chung."""
     return _chon_bo_lam_sach(df).xu_ly(df)
 
 def _dem_gia_tri_thieu(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
-    """Dem gia tri thieu cua bo du lieu sau khi lam sach"""
+    """Dem gia tri thieu cua bo du lieu sau khi lam sach."""
     thieu_truoc = int(truoc.isna().sum().sum())
     thieu_sau = int(sau.isna().sum().sum())
     return max(0, thieu_truoc - thieu_sau)
 
 def _dem_ban_ghi_trung(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
-    """Dem ban ghi trung cua bo du lieu sau khi lam sach"""
+    """Dem ban ghi trung cua bo du lieu sau khi lam sach."""
     trung_truoc = int(truoc.duplicated().sum())
     trung_sau = int(sau.duplicated().sum())
     return max(0,trung_truoc - trung_sau)
@@ -223,7 +224,7 @@ def _dem_ban_ghi_trung(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
 def _dem_so_kieu_sai(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
     ## chinh sua sau dua vao quy tac lam sach
     ## o day tinh kieu sai la kieu so o bang sau lam sach, khong phai kieu so o bang truoc lam sach
-    """Dem so kieu sai cua bo du lieu sau khi lam sach"""
+    """Dem so kieu sai cua bo du lieu sau khi lam sach."""
     so_kieu_sai = 0
     cot_chung = truoc.columns.intersection(sau.columns)
     for cot in cot_chung:
@@ -235,7 +236,7 @@ def _dem_so_kieu_sai(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
     return so_kieu_sai
 
 def _dem_danh_muc_chuan_hoa(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
-    """Dem danh muc chuan hoa cua bo du lieu sau khi lam sach"""
+    """Dem danh muc chuan hoa cua bo du lieu sau khi lam sach."""
     danh_muc_chuan_hoa = 0
     cot_chung = truoc.columns.intersection(sau.columns)
     dong_chung = truoc.index.intersection(sau.index)
@@ -248,7 +249,7 @@ def _dem_danh_muc_chuan_hoa(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
     return danh_muc_chuan_hoa
 
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
-    """Tra ve dict ten chi so thong ke (gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa) -> so luong cua bo du lieu sau lam sach"""
+    """Tra ve dict ten chi so thong ke (gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa) -> so luong cua bo du lieu sau lam sach."""
     return {"gia_tri_thieu": _dem_gia_tri_thieu(truoc, sau),
             "ban_ghi_trung": _dem_ban_ghi_trung(truoc, sau),
             "kieu_sai": _dem_so_kieu_sai(truoc, sau),
