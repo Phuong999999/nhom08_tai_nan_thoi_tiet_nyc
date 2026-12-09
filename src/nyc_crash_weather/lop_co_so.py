@@ -23,7 +23,6 @@ class CotToanGiaTriThieuError(DuLieuError):
 
 class CauHinhError(DuAnError):
     """Tep cau_hinh.yaml thieu hoac co gia tri khong hop le"""
-    """Loi phat ra khi tao bieu do"""
 
 class BoNapDuLieu(ABC):
     """Lop truu tuong dinh nghia giao dien chung cho qua trinh nap du lieu"""
