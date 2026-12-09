@@ -9,10 +9,10 @@ from nyc_crash_weather.nap import nap_du_lieu
 DUONG_DAN_THOI_TIET = Path("tests/du_lieu_mau/LCD_USW00094728_2022_mau.csv")
 DUONG_DAN_TAI_NAN = Path("tests/du_lieu_mau/Motor_Vehicle_Collisions_-_Crashes_mau.csv")
 
-def test_nap_du_lieu_duong_dan_rong() -> None:
-    p_rong = Path("tests/du_lieu_mau/rong.json")
+def test_nap_du_lieu_duong_dan_sai_dinh_dang() -> None:
+    p_sai = Path("tests/du_lieu_mau/sai.json")
     with pytest.raises(DuongDanError):
-        nap_du_lieu(p_rong)
+        nap_du_lieu(p_sai)
 
 def test_nap_du_lieu_thoi_tiet_thuong() -> None:
     ten_cot = ["DATE", "DailySnowDepth"]
