@@ -10,7 +10,8 @@ class TaiNan(BoLamSachDuLieu):
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
         """Thuc hien cac buoc de lam sach"""
         cot_bat_buoc = self.cau_hinh.danh_sach_cot.get("cot_tai_nan", [])
-        self.kiem_tra_dau_vao(df, cot_bat_buoc)
+        cot_duoc_thieu = ["VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5"]
+        self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
         kq = df.copy()
         kq = self._chuan_hoa_thoi_gian(kq)
         kq = self._xoa_ban_ghi_trung(kq)
@@ -55,7 +56,8 @@ class ThoiTiet(BoLamSachDuLieu):
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
         """Thuc hien cac buoc de lam sach"""
         cot_bat_buoc = self.cau_hinh.danh_sach_cot.get("cot_thoi_tiet", [])
-        self.kiem_tra_dau_vao(df, cot_bat_buoc)
+        cot_duoc_thieu = []
+        self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
         kq = df.copy()
         kq = self._chuan_hoa_thoi_gian(kq)
         kq = self._xoa_ban_ghi_trung(kq)
