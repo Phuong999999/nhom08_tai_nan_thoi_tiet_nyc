@@ -54,7 +54,7 @@ class BoLamSachDuLieu(ABC):
         """Khoi tao bo lam sach voi doi tuong CauHinhDuAn"""
         self.cau_hinh = cau_hinh
 
-    def kiem_tra_dau_vao(self, df: pd.DataFrame, cot_bat_buoc: list[str]) -> None:
+    def kiem_tra_dau_vao(self, df: pd.DataFrame, cot_bat_buoc: list[str], cot_duoc_thieu: list[str]) -> None:
         """Kiem tra 3 ca bien: bang rong, bang thieu mot cot bat buoc, cot toan gia tri thieu"""
         if df is None or df.empty:
             raise DuLieuRongError("Bang du lieu rong.")
@@ -63,7 +63,7 @@ class BoLamSachDuLieu(ABC):
         if cot_thieu:
             raise ThieuCotError(f"Bang thieu cot bat buoc: {cot_thieu}")
 
-        cot_toan_thieu = [c for c in cot_bat_buoc if df[c].isna().all()]
+        cot_toan_thieu = [c for c in cot_bat_buoc if c not in cot_duoc_thieu and df[c].isna().all()]
         if cot_toan_thieu:
             raise CotToanGiaTriThieuError(f"Bang co cot bat buoc chua toan gia tri thieu: {cot_toan_thieu}")
 
