@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 import pandas as pd
 from pathlib import Path
-from nyc_crash_weather.cau_hinh import CauHinhDuAn
+from .cau_hinh import CauHinhDuAn
 
 class DuAnError(Exception):
     """Ngoai le goc cho toan bo du an"""
@@ -37,8 +37,6 @@ class BoNapDuLieu(ABC):
         p=Path(duong_dan)
         if not p.exists():
             raise DuongDanError(f"Khong tim thay{duong_dan}")
-        if p.is_absolute():
-            raise DuongDanError(f"{duong_dan} la duong dan tuyet doi")
         if p.suffix.lower() != dinh_dang.lower():
             raise DuongDanError(f"{duong_dan} khong phai dinh dang {dinh_dang}")
 
