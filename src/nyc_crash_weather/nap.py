@@ -1,10 +1,21 @@
-import csv
 from pathlib import Path
+from .lop_co_so import BoNapDuLieu
+import pandas as pd
 
-def doc_csv(duong_dan: str | Path) -> list[dict]:
-    """Doc file csv va tra ve danh sach cac dict, moi dict tuong ung voi 1 dong du lieu"""
-    ds=[]
-    with Path(duong_dan).open(encoding="utf-8-sig", newline="") as f:
-        for d in csv.DictReader(f):
-            ds.append(d)
-    return ds
+class NapTuCsv(BoNapDuLieu):
+    """Nap du lieu vao csv"""
+
+    def nap(self, duong_dan: str | Path) -> pd.DataFrame:
+        """Doc file csv va tra ve mot DataFrame
+        Them duong_dan vao cac_duong_dan neu hop le"""
+        NapTuCsv.kiem_tra_duong_dan(duong_dan,"csv")
+        p = Path(duong_dan)
+        df = pd.read_csv(p)
+        if p not in self.cac_duong_dan:
+            self.cac_duong_dan.append(p)
+        return df
+
+def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
+    """Doc du lieu tu duong dan, tra ve DataFrame"""
+    bo_nap = NapTuCsv()
+    return bo_nap.nap(duong_dan)
