@@ -1,7 +1,7 @@
 import yaml
 from pathlib import Path 
 
-THU_MUC_GOC = Path(".")
+THU_MUC_GOC = Path(__file__).resolve().parents[2]
 KHOA_BAT_BUOC = ('duong_dan', 'nguong', 'danh_sach_cot', 'quy_tac_chuan_hoa', 'seed')
 KHOA_DUONG_DAN = {'raw': ('tai_nan', 'thoi_tiet'),
                   'external': (),
@@ -84,4 +84,3 @@ if __name__ == "__main__":
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
     print("Doc va kiem tra cau hinh thanh cong!")
     print(cau_hinh)
-    

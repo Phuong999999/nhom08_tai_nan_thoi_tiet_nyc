@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 import pandas as pd
 from pathlib import Path
-from nyc_crash_weather.cau_hinh import CauHinhDuAn
+from .cau_hinh import CauHinhDuAn
 
 class DuAnError(Exception):
     """Ngoai le goc cho toan bo du an"""
