@@ -3,7 +3,7 @@
 from pathlib import Path
 import pandas as pd
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
-from .lop_co_so import BoLamSachDuLieu, DuLieuRong
+from .lop_co_so import BoLamSachDuLieu, DuLieuRongError
 
 class TaiNan(BoLamSachDuLieu):
     """Lam sach du lieu cho bo du lieu tai nan giao thong"""

@@ -71,7 +71,6 @@ class BoLamSachDuLieu(ABC):
         """Lam sach bang du lieu tho va tra ve bang du lieu moi."""
         pass
 
-    @abstractmethod
     def _xoa_ban_ghi_trung(self, df: pd.DataFrame, cot_khoa: list[str] | None = None, giu: str = "first") -> pd.DataFrame:
         """Xoa cac ban ghi trung lap."""
-        pass
+        return df.drop_duplicates(subset=cot_khoa, keep=giu)

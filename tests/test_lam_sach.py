@@ -3,8 +3,9 @@ import pytest
 import pandas as pd
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from nyc_crash_weather.lop_co_so import DuLieuRong
+from nyc_crash_weather.lop_co_so import DuLieuRongError, ThieuCotError
 from nyc_crash_weather.lam_sach import lam_sach
+from nyc_crash_weather.cau_hinh import CauHinhDuAn
 
 THU_MUC_MAU = Path(__file__).resolve().parent / "du_lieu_mau"
 
@@ -13,8 +14,15 @@ p_tai_nan = THU_MUC_MAU / "Motor_Vehicle_Collisions_-_Crashes_mau.csv"
 
 def test_lam_sach_bang_rong() -> None:
     df_rong = pd.DataFrame()
-    with pytest.raises(DuLieuRong):
+    with pytest.raises(DuLieuRongError):
         lam_sach(df_rong)
+
+def test_lam_sach_bang_thoi_tiet_thieu_cot_bat_buoc() -> None:
+    cau_hinh = CauHinhDuAn.tu_yaml(Path(__file__).resolve().parents[1] / "cau_hinh.yaml")
+    ten_cot = cau_hinh.danh_sach_cot.get("cot_thoi_tiet", [])[0]
+    df_thieu = pd.read_csv(p_thoi_tiet).drop(columns=[ten_cot])
+    with pytest.raises(ThieuCotError):
+        lam_sach(df_thieu)
 
 def test_lam_sach_bang_thoi_tiet_thuong() -> None:
     df_mau = pd.read_csv(p_thoi_tiet)
