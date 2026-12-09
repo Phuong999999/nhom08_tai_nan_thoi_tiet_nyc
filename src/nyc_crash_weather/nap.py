@@ -8,7 +8,7 @@ class NapTuCsv(BoNapDuLieu):
     def nap(self, duong_dan: str | Path) -> pd.DataFrame:
         """Doc file csv va tra ve mot DataFrame
         Them duong_dan vao cac_duong_dan neu hop le"""
-        NapTuCsv.kiem_tra_duong_dan(duong_dan,"csv")
+        NapTuCsv.kiem_tra_duong_dan(duong_dan,".csv")
         p = Path(duong_dan)
         df = pd.read_csv(p)
         if p not in self.cac_duong_dan:
