@@ -6,7 +6,7 @@ from nyc_crash_weather.cau_hinh import CauHinhDuAn
 class DuAnError(Exception):
     """Ngoai le goc cho toan bo du an"""
 
-class DuongDanError:
+class DuongDanError(DuAnError):
     """Duong dan khong hop le"""
 
 class DuLieuError(DuAnError):
@@ -32,26 +32,16 @@ class BoNapDuLieu(ABC):
         self.cac_duong_dan = [] #list cac duong dan da duoc nap
 
     @staticmethod
-    def la_duong_dan_tuong_doi(duong_dan: str|Path) -> None:
-        """Kiem tra xem duong_dan co phai duong_dan tuong doi.
-        Bao DuongDanError neu la duong dan tuyet doi"""
+    def kiem_tra_duong_dan(duong_dan: str|Path, dinh_dang) -> None:
+        """Kiem tra duong dan ton tai, la duong dan tuong doi va dung dinh dang
+        Bao loi neu khong"""
         p=Path(duong_dan)
+        if not p.exists():
+            raise DuongDanError(f"Khong tim thay{duong_dan}")
         if p.is_absolute():
             raise DuongDanError(f"{duong_dan} la duong dan tuyet doi")
-
-    @staticmethod
-    def kiem_tra_dinh_dang(duong_dan: str|Path, dinh_dang) -> None:
-        """Kiem tra xem duong dan co dinh dang giong nhu ky vong khong
-        Bao loi neu khong"""
-        if Path(duong_dan).suffix().lower() != dinh_dang.lower():
+        if p.suffix().lower() != dinh_dang.lower():
             raise DuongDanError(f"{duong_dan} khong phai dinh dang {dinh_dang}")
-
-    @staticmethod
-    def tim_duong_dan(duong_dan: str|Path) -> None:
-        """Kiem tra duong_dan co ton tai khong
-        Bao loi neu khong"""
-        if not Path(duong_dan).exists():
-            raise DuongDanError(f"Khong tim thay{duong_dan}")
 
     @abstractmethod
     def nap(self,duong_dan: str | Path) -> pd.DataFrame:
