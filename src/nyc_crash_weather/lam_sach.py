@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import pandas as pd
+from pandas import DataFrame
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
 from .lop_co_so import BoLamSachDuLieu, DuLieuRongError
 
@@ -209,48 +210,76 @@ def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
     """Goi lam sach chung."""
     return _chon_bo_lam_sach(df).xu_ly(df)
 
-def _dem_gia_tri_thieu(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
-    """Dem gia tri thieu cua bo du lieu sau khi lam sach."""
-    thieu_truoc = int(truoc.isna().sum().sum())
-    thieu_sau = int(sau.isna().sum().sum())
-    return max(0, thieu_truoc - thieu_sau)
+class ThongKe(BoLamSachDuLieu):
+    """Tinh thong ke truoc va sau khi lam sach."""
+    def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
+        cot_bat_buoc, cot_duoc_thieu = self._chon_cot(df)
+        self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
+        return df
 
-def _dem_ban_ghi_trung(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
-    """Dem ban ghi trung cua bo du lieu sau khi lam sach."""
-    trung_truoc = int(truoc.duplicated().sum())
-    trung_sau = int(sau.duplicated().sum())
-    return max(0,trung_truoc - trung_sau)
+    def _chon_cot(self, df: pd.DataFrame) -> tuple[list[str], list[str]]:
+        """Chon list cot bat buoc phu hop voi bo du lieu"""
+        if "CRASH DATE" in df.columns and "CRASH TIME" in df.columns:
+            cot_bat_buoc = list(self.cau_hinh.danh_sach_cot.get("cot_tai_nan", []))
+            cot_duoc_thieu = ["VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5"]
+            return cot_bat_buoc, cot_duoc_thieu
+        cot_bat_buoc = list(self.cau_hinh.danh_sach_cot.get("cot_thoi_tiet", [])) 
+        #dung list de sau co the them bot ma khong anh huong du lieu goc (sao chep nong)
+        return cot_bat_buoc, []
 
-def _dem_so_kieu_sai(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
-    ## chinh sua sau dua vao quy tac lam sach
-    ## o day tinh kieu sai la kieu so o bang sau lam sach, khong phai kieu so o bang truoc lam sach
-    """Dem so kieu sai cua bo du lieu sau khi lam sach."""
-    so_kieu_sai = 0
-    cot_chung = truoc.columns.intersection(sau.columns)
-    for cot in cot_chung:
-        c_truoc = truoc[cot]
-        c_sau = sau[cot]
-        if pd.api.types.is_numeric_dtype(c_sau) and not pd.api.types.is_numeric_dtype(c_truoc):
-            ep_kieu_so = pd.to_numeric(c_truoc, errors="coerce")
-            so_kieu_sai += int((pd.notna(c_truoc) & pd.isna(ep_kieu_so)).sum())
-    return so_kieu_sai
+    def tinh_thong_ke(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
+        """Tra ve dict ten chi so thong ke (gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa) -> so luong cua bo du lieu sau lam sach."""
+        self.xu_ly(truoc)
+        self.xu_ly(sau)
+        return {"gia_tri_thieu": self._dem_gia_tri_thieu(truoc, sau),
+                "ban_ghi_trung": self._dem_ban_ghi_trung(truoc, sau),
+                "kieu_sai": self._dem_so_kieu_sai(truoc, sau),
+                "danh_muc_chuan_hoa": self._dem_danh_muc_chuan_hoa(truoc, sau)}
 
-def _dem_danh_muc_chuan_hoa(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
-    """Dem danh muc chuan hoa cua bo du lieu sau khi lam sach."""
-    danh_muc_chuan_hoa = 0
-    cot_chung = truoc.columns.intersection(sau.columns)
-    dong_chung = truoc.index.intersection(sau.index)
-    for cot in cot_chung:
-        o_truoc = truoc.loc[dong_chung, cot]
-        o_sau = sau.loc[dong_chung, cot]
-        if str(o_sau.dtype) in ("object", "string", "category"):
-            thay_doi = o_truoc.notna() & o_sau.notna() & (o_truoc != o_sau)
-            danh_muc_chuan_hoa += int(thay_doi.sum())
-    return danh_muc_chuan_hoa
+    @staticmethod
+    def _dem_gia_tri_thieu(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
+        """Dem gia tri thieu cua bo du lieu sau khi lam sach."""
+        thieu_truoc = int(truoc.isna().sum().sum())
+        thieu_sau = int(sau.isna().sum().sum())
+        return max(0, thieu_truoc - thieu_sau)
+
+    @staticmethod
+    def _dem_ban_ghi_trung(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
+        """Dem ban ghi trung cua bo du lieu sau khi lam sach."""
+        trung_truoc = int(truoc.duplicated().sum())
+        trung_sau = int(sau.duplicated().sum())
+        return max(0,trung_truoc - trung_sau)
+
+    @staticmethod
+    def _dem_so_kieu_sai(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
+        ## chinh sua sau dua vao quy tac lam sach
+        ## o day tinh kieu sai la kieu so o bang sau lam sach, khong phai kieu so o bang truoc lam sach
+        """Dem so kieu sai cua bo du lieu sau khi lam sach."""
+        so_kieu_sai = 0
+        cot_chung = truoc.columns.intersection(sau.columns)
+        for cot in cot_chung:
+            c_truoc = truoc[cot]
+            c_sau = sau[cot]
+            if pd.api.types.is_numeric_dtype(c_sau) and not pd.api.types.is_numeric_dtype(c_truoc):
+                ep_kieu_so = pd.to_numeric(c_truoc, errors="coerce")
+                so_kieu_sai += int((pd.notna(c_truoc) & pd.isna(ep_kieu_so)).sum())
+        return so_kieu_sai
+
+    @staticmethod
+    def _dem_danh_muc_chuan_hoa(truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
+        """Dem danh muc chuan hoa cua bo du lieu sau khi lam sach."""
+        danh_muc_chuan_hoa = 0
+        cot_chung = truoc.columns.intersection(sau.columns)
+        dong_chung = truoc.index.intersection(sau.index)
+        for cot in cot_chung:
+            o_truoc = truoc.loc[dong_chung, cot]
+            o_sau = sau.loc[dong_chung, cot]
+            if str(o_sau.dtype) in ("object", "string", "category"):
+                thay_doi = o_truoc.notna() & o_sau.notna() & (o_truoc != o_sau)
+                danh_muc_chuan_hoa += int(thay_doi.sum())
+        return danh_muc_chuan_hoa
 
 def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
-    """Tra ve dict ten chi so thong ke (gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa) -> so luong cua bo du lieu sau lam sach."""
-    return {"gia_tri_thieu": _dem_gia_tri_thieu(truoc, sau),
-            "ban_ghi_trung": _dem_ban_ghi_trung(truoc, sau),
-            "kieu_sai": _dem_so_kieu_sai(truoc, sau),
-            "danh_muc_chuan_hoa": _dem_danh_muc_chuan_hoa(truoc, sau)}
+    """Goi thong ke lam sach chung."""
+    cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
+    return ThongKe(cau_hinh).tinh_thong_ke(truoc, sau)
