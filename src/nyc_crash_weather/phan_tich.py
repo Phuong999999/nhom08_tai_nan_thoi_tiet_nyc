@@ -1,6 +1,6 @@
 import logging
 import pandas as pd
-from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
+from cau_hinh import CauHinhDuAn, THU_MUC_GOC
 
 logger = logging.getLogger(__name__)
 

@@ -4,12 +4,13 @@ import pandas as pd
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from nyc_crash_weather.lop_co_so import DuLieuRongError, ThieuCotError
-from nyc_crash_weather.lam_sach import lam_sach
+from nyc_crash_weather.lam_sach import lam_sach, thong_ke_lam_sach
 from nyc_crash_weather.cau_hinh import CauHinhDuAn
 
 DUONG_DAN_CAU_HINH = Path(__file__).parents[1] / "cau_hinh.yaml"
-DUONG_DAN_THOI_TIET = Path("tests/du_lieu_mau/LCD_USW00094728_2022_mau.csv")
-DUONG_DAN_TAI_NAN = Path("tests/du_lieu_mau/Motor_Vehicle_Collisions_-_Crashes_mau.csv")
+THU_MUC_MAU = Path(__file__).parent / "du_lieu_mau"
+DUONG_DAN_THOI_TIET = THU_MUC_MAU / "LCD_USW00094728_2022_mau.csv"
+DUONG_DAN_TAI_NAN = THU_MUC_MAU / "Motor_Vehicle_Collisions_-_Crashes_mau.csv"
 
 def test_lam_sach_bang_rong() -> None:
     df_rong = pd.DataFrame()
@@ -46,3 +47,8 @@ def test_lam_sach_bang_tai_nan_thuong() -> None:
     assert df_mau.equals(goc)
     assert kq1.equals(kq2)
     assert kq1.duplicated().sum() == 0
+
+def test_thong_ke_lam_sach_bang_rong() -> None:
+    df_rong = pd.DataFrame()
+    with pytest.raises(DuLieuRongError):
+        thong_ke_lam_sach(df_rong, df_rong)

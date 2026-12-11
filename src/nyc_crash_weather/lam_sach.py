@@ -274,7 +274,7 @@ class ThongKe(BoLamSachDuLieu):
         for cot in cot_chung:
             o_truoc = truoc.loc[dong_chung, cot]
             o_sau = sau.loc[dong_chung, cot]
-            if str(o_sau.dtype) in ("object", "string", "category"):
+            if str(o_sau.dtype) in ("object", "string", "str", "category"):
                 thay_doi = o_truoc.notna() & o_sau.notna() & (o_truoc != o_sau)
                 danh_muc_chuan_hoa += int(thay_doi.sum())
         return danh_muc_chuan_hoa
