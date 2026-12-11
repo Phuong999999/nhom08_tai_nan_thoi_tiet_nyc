@@ -52,3 +52,23 @@ def test_thong_ke_lam_sach_bang_rong() -> None:
     df_rong = pd.DataFrame()
     with pytest.raises(DuLieuRongError):
         thong_ke_lam_sach(df_rong, df_rong)
+
+def test_thong_ke_lam_sach_bang_tai_nan_thuong() -> None:
+    df_truoc = pd.read_csv(DUONG_DAN_TAI_NAN)
+    df_sau = lam_sach(df_truoc)
+    kq = thong_ke_lam_sach(df_truoc, df_sau)
+
+    assert kq == {"gia_tri_thieu": 0,
+                "ban_ghi_trung": 0,
+                "kieu_sai": 0,
+                "danh_muc_chuan_hoa": 225}
+
+def test_thong_ke_lam_sach_bang_thoi_tiet_thuong() -> None:
+    df_truoc = pd.read_csv(DUONG_DAN_THOI_TIET)
+    df_sau = lam_sach(df_truoc)
+    kq = thong_ke_lam_sach(df_truoc, df_sau)
+
+    assert kq == {"gia_tri_thieu": 0,
+                "ban_ghi_trung": 0,
+                "kieu_sai": 0,
+                "danh_muc_chuan_hoa": 225} ##can sua so dua theo du lieu mau chinh thuc   
