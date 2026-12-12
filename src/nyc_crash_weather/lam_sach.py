@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 from pandas import DataFrame
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
-from .lop_co_so import BoLamSachDuLieu, DuLieuRongError
+from .lop_co_so import BoLamSachDuLieu, BoKiemTraDauVao
 
 class TaiNan(BoLamSachDuLieu):
     """Lam sach du lieu cho bo du lieu tai nan giao thong"""
@@ -12,7 +12,7 @@ class TaiNan(BoLamSachDuLieu):
         """Thuc hien cac buoc de lam sach"""
         cot_bat_buoc = self.cau_hinh.danh_sach_cot.get("cot_tai_nan", [])
         cot_duoc_thieu = ["VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5"]
-        self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
+        BoKiemTraDauVao(cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(df)
         kq = df.copy()
         kq = self._chuan_hoa_thoi_gian(kq)
         kq = self._xoa_ban_ghi_trung(kq)
