@@ -44,7 +44,25 @@ class BoNapDuLieu(ABC):
 
     @abstractmethod
     def nap(self,duong_dan: str | Path) -> pd.DataFrame:
-        """Nap du lieu va tra ve mot DataFrame."""    
+        """Nap du lieu va tra ve mot DataFrame."""
+
+class BoKiemTraDauVao():
+    def __init__(self, cot_bat_buoc: list[str], cot_duoc_thieu: list[str] | None = None) -> None:
+        self.cot_bat_buoc = cot_bat_buoc
+        self.cot_duoc_thieu = cot_duoc_thieu or []
+
+    def kiem_tra_dau_vao(self, df: pd.DataFrame) -> None:
+        """Kiem tra 3 ca bien: bang rong, bang thieu mot cot bat buoc, cot toan gia tri thieu"""
+        if df is None or df.empty:
+            raise DuLieuRongError("Bang du lieu rong.")
+
+        cot_thieu = [c for c in self.cot_bat_buoc if c not in df.columns]
+        if cot_thieu:
+            raise ThieuCotError(f"Bang thieu cot bat buoc: {cot_thieu}")
+
+        cot_toan_thieu = [c for c in self.cot_bat_buoc if c not in self.cot_duoc_thieu and df[c].isna().all()]
+        if cot_toan_thieu:
+            raise CotToanGiaTriThieuError(f"Bang co cot bat buoc chua toan gia tri thieu: {cot_toan_thieu}")
 
 class BoLamSachDuLieu(ABC):
     """Kiem tra ca bien va thong ke lam sach chung."""
@@ -55,16 +73,7 @@ class BoLamSachDuLieu(ABC):
 
     def kiem_tra_dau_vao(self, df: pd.DataFrame, cot_bat_buoc: list[str], cot_duoc_thieu: list[str]) -> None:
         """Kiem tra 3 ca bien: bang rong, bang thieu mot cot bat buoc, cot toan gia tri thieu"""
-        if df is None or df.empty:
-            raise DuLieuRongError("Bang du lieu rong.")
-
-        cot_thieu = [c for c in cot_bat_buoc if c not in df.columns]
-        if cot_thieu:
-            raise ThieuCotError(f"Bang thieu cot bat buoc: {cot_thieu}")
-
-        cot_toan_thieu = [c for c in cot_bat_buoc if c not in cot_duoc_thieu and df[c].isna().all()]
-        if cot_toan_thieu:
-            raise CotToanGiaTriThieuError(f"Bang co cot bat buoc chua toan gia tri thieu: {cot_toan_thieu}")
+        BoKiemTraDauVao(cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(self, df)
 
     @abstractmethod
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -74,3 +83,4 @@ class BoLamSachDuLieu(ABC):
     def _xoa_ban_ghi_trung(self, df: pd.DataFrame, cot_khoa: list[str] | None = None, giu: str = "first") -> pd.DataFrame:
         """Xoa cac ban ghi trung lap."""
         return df.drop_duplicates(subset=cot_khoa, keep=giu)
+    

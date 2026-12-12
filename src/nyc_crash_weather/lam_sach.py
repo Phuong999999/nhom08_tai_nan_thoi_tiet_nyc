@@ -4,7 +4,7 @@ from pathlib import Path
 import pandas as pd
 from pandas import DataFrame
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
-from .lop_co_so import BoLamSachDuLieu, DuLieuRongError
+from .lop_co_so import BoLamSachDuLieu
 
 class TaiNan(BoLamSachDuLieu):
     """Lam sach du lieu cho bo du lieu tai nan giao thong"""
