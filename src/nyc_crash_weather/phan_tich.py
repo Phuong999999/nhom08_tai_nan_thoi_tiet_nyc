@@ -1,6 +1,7 @@
 import logging
 import pandas as pd
-from cau_hinh import CauHinhDuAn, THU_MUC_GOC
+from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
+from .lop_co_so import BoKiemTraDauVao, BoPhanTich
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +27,20 @@ def gop_du_lieu(df_tai_nan: pd.DataFrame, df_thoi_tiet: pd.DataFrame, nam_loc: s
                        how="left", validate="many_to_one").drop(columns=["DATE", "TIME"])
     logger.info(f"Gop tai nan va thoi tiet trong nam {nam_loc}: {truoc} -> {len(ket_qua)} dong.")
     return ket_qua
+
+class PhanTichThuongVong(BoPhanTich):
+    def __init__(self) -> None:
+        self.cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC/"cau_hinh.yaml")
+
+    @property
+    def cot_bat_buoc(self):
+        return 
+
+    def kiem_tra_dau_vao(self, df, cot_duoc_thieu):
+        return BoPhanTich(cau_hinh).kiem_tra_dau_vao(df, cot_duoc_thieu)
+
+    def phan_tich(self, df: pd.DataFrame) -> None:
+        pass
 
 if __name__ == "__main__":
     # Tao 2 bang nho gia lap de kiem tra logic gop

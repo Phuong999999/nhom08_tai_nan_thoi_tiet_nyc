@@ -57,7 +57,7 @@ class ThoiTiet(BoLamSachDuLieu):
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
         """Thuc hien cac buoc de lam sach"""
         cot_bat_buoc = self.cau_hinh.danh_sach_cot.get("cot_thoi_tiet", [])
-        cot_duoc_thieu = []
+        cot_duoc_thieu = ["DailySnowDepth"]
         self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
         kq = df.copy()
         kq = self._chuan_hoa_thoi_gian(kq)
@@ -223,9 +223,10 @@ class ThongKe(BoLamSachDuLieu):
             cot_bat_buoc = list(self.cau_hinh.danh_sach_cot.get("cot_tai_nan", []))
             cot_duoc_thieu = ["VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5"]
             return cot_bat_buoc, cot_duoc_thieu
+        cot_duoc_thieu = ["DailySnowDepth"]
         cot_bat_buoc = list(self.cau_hinh.danh_sach_cot.get("cot_thoi_tiet", [])) 
         #dung list de sau co the them bot ma khong anh huong du lieu goc (sao chep nong)
-        return cot_bat_buoc, []
+        return cot_bat_buoc, cot_duoc_thieu
 
     def tinh_thong_ke(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         """Tra ve dict ten chi so thong ke (gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa) -> so luong cua bo du lieu sau lam sach."""
