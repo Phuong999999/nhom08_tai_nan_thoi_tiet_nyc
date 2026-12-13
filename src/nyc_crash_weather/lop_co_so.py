@@ -73,7 +73,7 @@ class BoLamSachDuLieu(ABC):
         """Khoi tao bo lam sach voi doi tuong CauHinhDuAn"""
         self.cau_hinh = cau_hinh
 
-    def kiem_tra_dau_vao(self, df: pd.DataFrame, cot_bat_buoc: list[str], cot_duoc_thieu: list[str]) -> None:
+    def kiem_tra_dau_vao(self, df: pd.DataFrame, cot_bat_buoc: list[str], cot_duoc_thieu: list[str] | None = None) -> None:
         """Kiem tra 3 ca bien: bang rong, bang thieu mot cot bat buoc, cot toan gia tri thieu"""
         BoKiemTraDauVao(cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(self, df)
 
@@ -99,6 +99,11 @@ class BoPhanTich(ABC):
     def kiem_tra_dau_vao(self, df: pd.DataFrame, cot_duoc_thieu: list[str]) -> None:
         """Kiem tra 3 ca bien: bang rong, bang thieu mot cot bat buoc, cot toan gia tri thieu."""
         BoKiemTraDauVao(self.cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(df)
+
+    def _co_thuong_vong(self, df: pd.DataFrame) -> pd.Series:
+        """Tra ve Series chua True khi co thuong vong, False khi khong co thuong vong."""
+        cot = self.cau_hinh.cot_phan_tich["thuong_vong"] ##CAN CHINH SUA THEM
+        return (df[cot["cot_bi_thuong"]] > 0) | (df[cot["cot_tu_vong"]] > 0)
 
     @abstractmethod
     def phan_tich(self, df: pd.DataFrame) -> dict[str, object]:

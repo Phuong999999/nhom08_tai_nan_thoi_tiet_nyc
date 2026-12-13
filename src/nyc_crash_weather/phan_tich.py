@@ -1,11 +1,12 @@
 import logging
 import pandas as pd
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
-from .lop_co_so import BoKiemTraDauVao, BoPhanTich
+from .lop_co_so import BoPhanTich, DuLieuRongError
 
 logger = logging.getLogger(__name__)
 
 def gop_du_lieu(df_tai_nan: pd.DataFrame, df_thoi_tiet: pd.DataFrame, nam_loc: str | None = "2022") -> pd.DataFrame:
+    """Gop hai bang du lieu theo khoa chung va loc bo cac cot khong can dung."""
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
     cot_tn = [c for c in cau_hinh.danh_sach_cot["cot_tai_nan"] if c in df_tai_nan.columns]
     cot_tt = [c for c in cau_hinh.danh_sach_cot["cot_thoi_tiet"] if c in df_thoi_tiet.columns]
@@ -29,18 +30,90 @@ def gop_du_lieu(df_tai_nan: pd.DataFrame, df_thoi_tiet: pd.DataFrame, nam_loc: s
     return ket_qua
 
 class PhanTichThuongVong(BoPhanTich):
-    def __init__(self) -> None:
-        self.cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC/"cau_hinh.yaml")
+    """Lop con phan tich cho ve mot: ty le thuong vong thay doi giua thoi tiet bat loi va quang rao."""
+    def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
+        if cau_hinh is None:
+            cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC/"cau_hinh.yaml")
+        super().__init__(cau_hinh)
 
     @property
-    def cot_bat_buoc(self):
-        return 
+    def cot_bat_buoc(self) -> list[str]:
+        """Tra ve cot bat buoc cho ve mot cau hoi phan tich lay tu cau_hinh."""
+        return self.cau_hinh.cot_phan_tich["thuong_vong"].values() ##CAN CHINH SUA PHU THUOC CAU_HINH
 
-    def kiem_tra_dau_vao(self, df, cot_duoc_thieu):
-        return BoPhanTich(cau_hinh).kiem_tra_dau_vao(df, cot_duoc_thieu)
+    def _ty_le_nhom(self, df: pd.DataFrame, nhan: str) -> float:
+        """Tinh ty le vu co thuong vong trong mot nhom thoi tiet."""
+        thuoc_nhom = df["NhanThoiTiet"] == nhan
+        tong_so_vu = int(thuoc_nhom.sum())
+        if tong_so_vu == 0:
+            return 0.0
+        co_tv = self._co_thuong_vong(df)
+        so_vu_co_tv = int((co_tv & thuoc_nhom).sum())
+        return round((so_vu_co_tv / tong_so_vu) * 100, 2)
 
-    def phan_tich(self, df: pd.DataFrame) -> None:
-        pass
+    def phan_tich(self, df: pd.DataFrame) -> dict[str, object]:
+        """Phan tich du lieu de tra loi ve mot cau hoi phan tich."""
+        cot_duoc_thieu = None ##CAN CHINH SUA THEM PHU THUOC CAU HINH (# COT VEHICLE CODE 3 4 5)
+        self.kiem_tra_dau_vao(df, cot_duoc_thieu)
+        ty_le_bat_loi = self._ty_le_nhom(df, "bat loi")
+        ty_le_quang_rao = self._ty_le_nhom(df, "quang rao")
+        return {"ty_le_thuong_vong_bat_loi": ty_le_bat_loi,
+                "ty_le_thuong_vong_quang_rao": ty_le_quang_rao,
+                "chenh_lech_ty_le": round(abs(ty_le_bat_loi - ty_le_quang_rao), 2)}
+
+class PhanTichPhuongTien(BoPhanTich):
+    """Lop con phan tich cho ve hai: nhom phuong tien co ty trong gay thuong vong cao nhat trong thoi tiet bat loi."""
+    def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
+        if cau_hinh is None:
+            cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC/"cau_hinh.yaml")
+        super().__init__(cau_hinh)
+
+    @property
+    def cot_bat_buoc(self) -> list[str]:
+        """Tra ve cot bat buoc cho ve hai cau hoi phan tich lay tu cau_hinh"""
+        return self.cau_hinh.cot_phan_tich["phuong_tien"].values()##CAN CHINH SUA THEM PHU THUOC CAU_HINH
+
+    @staticmethod
+    def _lay_gia_tri(cap: tuple[str,float]) -> float:
+        """Lay gia tri dung sau cua cap tuple."""
+        return cap[1]
+
+    def _luot_phuong_tien(self, df: pd.DataFrame) -> pd.Series:
+        """Gop cac cot phuong tien cua vu co thuong vong khi bat loi ve mot Series."""
+        cac_dong = df[(df["NhanThoiTiet"] == "bat loi") & self._co_thuong_vong(df)]
+        cac_cot = list(self.cau_hinh.cot_phan_tich["phuong_tien"].values())
+        return cac_dong[cac_cot].melt()["value"].dropna()
+
+    def _dem_theo_nhom(self, luot: pd.Series) -> pd.Series:
+        """Dem so luot cac nhom phuong tien."""
+        muc = self.cau_hinh.phan_loai_phuong_tien["chia_theo_nhom"]
+        nhom_tuong_ung = {phuong_tien: nhom for nhom, cac_phuong_tien in muc.items() for phuong_tien in cac_phuong_tien}
+        return luot.map(nhom_tuong_ung).dropna().value_counts()
+
+    def phan_tich(self, df: pd.DataFrame) -> dict[str, object]:
+        """Phan tich du lieu de tra loi ve hai cau hoi phan tich."""
+        cot_duoc_thieu = None ##CAN CHINH SUA THEM
+        self.kiem_tra_dau_vao(df, cot_duoc_thieu)
+        dem = self._dem_theo_nhom(self._luot_phuong_tien(df))
+        if dem.empty:
+            raise DuLieuRongError("Khong co vu thuong vong nao khi thoi tiet bat loi.")
+        ty_trong = (dem / int(dem.sum()) * 100).round(2)
+        nhom_lon_nhat, ty_trong_lon_nhat = max(ty_trong.items(), key=self._lay_gia_tri)
+        return {"nhom_phuong_tien_cao_nhat": nhom_lon_nhat,
+                "ty_trong_nhom_phuong_tien_cao_nhat": ty_trong_lon_nhat}
+
+class BoTraLoi:
+    """Chay cac bo phan tich va gop ket qua ve mot dict."""
+    def __init__(self, cac_bo: list[BoPhanTich]) -> None:
+        self.cac_bo = cac_bo
+
+    def tra_loi(self, df: pd.DataFrame) -> dict[str, object]:
+        """Gop cau tra loi thanh mot dict."""
+        return {khoa: gia_tri for bo in self.cac_bo for khoa, gia_tri in bo.phan_tich(df).items()}
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tra loi cau hoi phan tich."""
+    return BoTraLoi([PhanTichThuongVong(), PhanTichPhuongTien()]).tra_loi(df)
 
 if __name__ == "__main__":
     # Tao 2 bang nho gia lap de kiem tra logic gop
