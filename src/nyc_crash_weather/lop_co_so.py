@@ -75,7 +75,7 @@ class BoLamSachDuLieu(ABC):
 
     def kiem_tra_dau_vao(self, df: pd.DataFrame, cot_bat_buoc: list[str], cot_duoc_thieu: list[str] | None = None) -> None:
         """Kiem tra 3 ca bien: bang rong, bang thieu mot cot bat buoc, cot toan gia tri thieu"""
-        BoKiemTraDauVao(cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(self, df)
+        BoKiemTraDauVao(cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(df)
 
     @abstractmethod
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:

@@ -8,11 +8,20 @@ from .lop_co_so import BoLamSachDuLieu, BoKiemTraDauVao
 
 class TaiNan(BoLamSachDuLieu):
     """Lam sach du lieu cho bo du lieu tai nan giao thong"""
+    def __init__(self, cau_hinh: CauHinhDuAn) -> None:
+        super().__init__(cau_hinh)
+        self.cot = self.cau_hinh.danh_sach_cot["cot_tai_nan"]
+        self.ngay_tai_nan = self.cot["ngay_tai_nan"]
+        self.gio_tai_nan = self.cot["gio_tai_nan"]
+        self.so_nguoi_bi_thuong = self.cot["so_nguoi_bi_thuong"]
+        self.so_nguoi_tu_vong = self.cot["so_nguoi_tu_vong"]
+        self.loai_xe = self.cot["loai_xe"]
+        self.loai_xe_khong_bat_buoc = list(self.cot["loai_xe_khong_bat_buoc"])
+        self.cot_bat_buoc = [v for v in self.cot.values() if isinstance(v, str)]
+
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
         """Thuc hien cac buoc de lam sach"""
-        cot_bat_buoc = self.cau_hinh.danh_sach_cot.get("cot_tai_nan", [])
-        cot_duoc_thieu = ["VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5"]
-        BoKiemTraDauVao(cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(df)
+        self.kiem_tra_dau_vao(df, self.cot_bat_buoc, self.loai_xe_khong_bat_buoc)
         kq = df.copy()
         kq = self._chuan_hoa_thoi_gian(kq)
         kq = self._xoa_ban_ghi_trung(kq)
@@ -22,22 +31,22 @@ class TaiNan(BoLamSachDuLieu):
     
     def _chuan_hoa_thoi_gian(self, df: pd.DataFrame) -> pd.DataFrame:
         """Chuan hoa ngay, gio cho 2 cot date va time"""
-        if "CRASH DATE" in df.columns:
-            ngay = pd.to_datetime(df["CRASH DATE"].astype("string").str.strip(), format="%m/%d/%Y", errors="coerce")
-            df["CRASH DATE"] = ngay.dt.strftime("%d/%m/%Y")
+        if self.ngay_tai_nan in df.columns:
+            ngay = pd.to_datetime(df[self.ngay_tai_nan].astype("string").str.strip(), format="%m/%d/%Y", errors="coerce")
+            df[self.ngay_tai_nan] = ngay.dt.strftime("%d/%m/%Y")
 
-        if "CRASH TIME" in df.columns:
-            chuoi_gio = df["CRASH TIME"].astype("string").str.strip().str.zfill(5)  #Chuyen gio ve du HH:MM
+        if self.gio_tai_nan in df.columns:
+            chuoi_gio = df[self.gio_tai_nan].astype("string").str.strip().str.zfill(5)  #Chuyen gio ve du HH:MM
             gio = chuoi_gio.str[:2]
             hop_le = pd.to_numeric(gio, errors="coerce").between(0, 23)
-            df["CRASH TIME"] = pd.NA    #xoa cot cu, xem nhu du lieu sau -> cb gan du lieu hop le vao
-            df.loc[hop_le, "CRASH TIME"] = gio[hop_le] + ":00"
-        df = df.dropna(subset=["CRASH DATE", "CRASH TIME"])
+            df[self.gio_tai_nan] = pd.NA    #xoa cot cu, xem nhu du lieu sau -> cb gan du lieu hop le vao
+            df.loc[hop_le, self.gio_tai_nan] = gio[hop_le] + ":00"
+        df = df.dropna(subset=[self.ngay_tai_nan, self.gio_tai_nan])
         return df
 
     def _chuan_hoa_so(self, df: pd.DataFrame) -> pd.DataFrame:
         """Ep kieu so va loai cac gia tri am cho cac cot thuong vong."""
-        cot_so = ["NUMBER OF PERSONS INJURED", "NUMBER OF PERSONS KILLED"]
+        cot_so = [self.so_nguoi_tu_vong, self.so_nguoi_bi_thuong]
         for cot in cot_so:
             if cot in df.columns:
                 df[cot] = pd.to_numeric(df[cot], errors="coerce").astype("Int64")
@@ -45,46 +54,65 @@ class TaiNan(BoLamSachDuLieu):
         return df
 
     def _chuan_hoa_chuoi(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Chuan hoa chuoi loai phuong tien (bo khoang trang, chu thuong)"""
-        for i in range(1, 6):
-            cot = f"VEHICLE TYPE CODE {i}"
+        """Chuan hoa chuoi loai phuong tien (bo khoang trang, chu thuong), chia theo cac nhom"""
+        chia_nhom = self.cau_hinh.quy_tac_chuan_hoa["phan_loai_phuong_tien"]["chia_theo_nhom"]
+        cot_chuoi = [self.loai_xe, *self.loai_xe_khong_bat_buoc]
+        for cot in cot_chuoi:
             if cot in df.columns:
-                df[cot] = df[cot].astype("string").str.strip().str.lower()
+                chuan_hoa = df[cot].astype("string").str.strip().str.lower()
+                co_du_lieu = (chuan_hoa.notna()) & (chuan_hoa != "")
+
+                #Cot khong co gia tri thi van NA
+                df[cot] = pd.NA
+                df.loc[co_du_lieu, cot] = "con lai"
+                for nhom, ds_xe in chia_nhom.items():
+                    ds_chuan_hoa = [xe.strip().lower() for xe in ds_xe]
+                    thuoc_nhom = co_du_lieu & chuan_hoa.isin(ds_chuan_hoa)
+                    df.loc[thuoc_nhom, cot] = nhom
         return df
 
 class ThoiTiet(BoLamSachDuLieu):
     """Lam sach du lieu cho bo du lieu thoi tiet"""
+    def __init__(self, cau_hinh: CauHinhDuAn) -> None:
+        super().__init__(cau_hinh)
+        self.cot = self.cau_hinh.danh_sach_cot["cot_thoi_tiet"]
+        self.ngay = self.cot["ngay"]
+        self.gio = "TIME"  #Tao cot rong TIME
+        self.luong_mua = self.cot["luong_mua"]
+        self.tam_nhin_xa = self.cot["tam_nhin_xa"]
+        self.toc_do_gio = self.cot["toc_do_gio"]
+        self.hien_tuong = self.cot["hien_tuong"]
+        self.trang_thai = "WeatherStatus"
+        self.cot_bat_buoc = [v for v in self.cot.values() if isinstance(v, str)]
+
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
         """Thuc hien cac buoc de lam sach"""
-        cot_bat_buoc = self.cau_hinh.danh_sach_cot.get("cot_thoi_tiet", [])
-        cot_duoc_thieu = ["DailySnowDepth"]
-        self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
+        self.kiem_tra_dau_vao(df, self.cot_bat_buoc, [])
         kq = df.copy()
         kq = self._chuan_hoa_thoi_gian(kq)
         kq = self._xoa_ban_ghi_trung(kq)
         kq = self._chuan_hoa_so(kq)
-        kq = self._chuan_hoa_chuoi(kq, "HourlyPresentWeatherType")
-        kq = self._so_nguong(kq)
+        kq = self._chuan_hoa_chuoi(kq, self.hien_tuong)
+        kq = self._trang_thai_thoi_tiet(kq)
         return self._gop_trung_gio(kq)
 
     def _chuan_hoa_thoi_gian(self, df: pd.DataFrame) -> pd.DataFrame:
         """Tach cot DATE thanh 2 cot Date, Time"""
-        phan = df["DATE"].astype("string").str.strip().str.split("T", n=1, expand=True)
+        phan = df[self.ngay].astype("string").str.strip().str.split("T", n=1, expand=True)
         ngay = pd.to_datetime(phan[0].astype("string").str.strip(), format="%Y-%m-%d", errors="coerce")
-        df["DATE"] = ngay.dt.strftime("%d/%m/%Y")
+        df[self.ngay] = ngay.dt.strftime("%d/%m/%Y")
 
         gio = phan[1].str.split(":").str[0].str.zfill(2)  #Chi lay phan gio (bo phan MM:SS), them so 0 vao phia truoc (neu thieu)
         hop_le = pd.to_numeric(gio, errors="coerce").between(0, 23)
-        df["TIME"] = pd.NA  #Tao cot rong TIME
-        df.loc[hop_le, "TIME"] = gio[hop_le] + ":00"       
+        df[self.gio] = pd.NA
+        df.loc[hop_le, self.gio] = gio[hop_le] + ":00"       
         return df
 
     def _chuan_hoa_so(self, df: pd.DataFrame) -> pd.DataFrame:
         """Goi cac ham de ep kieu so va xu li cac gia tri thoi tiet."""
-        df = self._chuan_hoa_mua(df, "HourlyPrecipitation")
-        df = self._chuan_hoa_gio(df, "HourlyVisibility")
-        df = self._chuan_hoa_tam_nhin(df, "HourlyWindSpeed")
-        df = self._chuan_hoa_tuyet(df, "DailySnowDepth")
+        df = self._chuan_hoa_mua(df, self.luong_mua)
+        df = self._chuan_hoa_gio(df, self.tam_nhin_xa)
+        df = self._chuan_hoa_tam_nhin(df, self.toc_do_gio)
         return df
 
     def _chuan_hoa_mua(self, df: pd.DataFrame, cot: str) -> pd.DataFrame:
@@ -114,22 +142,13 @@ class ThoiTiet(BoLamSachDuLieu):
             df[cot] = toc_do_gio
         return df
 
-    def _chuan_hoa_tuyet(self, df: pd.DataFrame, cot: str) -> pd.DataFrame:
-        """Ep thanh kieu so, chuyen doi 'T' - Trace -> 0.0, duoi nguong -> 0.0, < 0 -> NA"""
-        if cot in df.columns:
-            tuyet = df[cot].astype("string").str.strip().str.upper().replace("T", "0.0")
-            do_day_tuyet = pd.to_numeric(tuyet, errors="coerce")
-            do_day_tuyet.loc[do_day_tuyet < 0] = pd.NA
-            df[cot] = do_day_tuyet
-        return df
-
     def _chuan_hoa_chuoi(self, df: pd.DataFrame, cot: str) -> pd.DataFrame:
-        """Chuan hoa dieu kien thoi tiet thanh "quang rao" (NaN), con lai la "bat loi"""
+        """Chuan hoa dieu kien thoi tiet thanh "khong hien tuong" (NaN), con lai la "co hien tuong"""
         if cot in df.columns:
             chuoi = df[cot].astype("string").str.strip()
-            quang_rao = chuoi.isna() | (chuoi == "")
-            df[cot] = "bat loi"
-            df.loc[quang_rao, cot] = "quang rao"
+            k_hien_tuong = chuoi.isna() | (chuoi == "")
+            df[cot] = "co hien tuong"
+            df.loc[k_hien_tuong, cot] = "khong hien tuong"
         return df
 
     def _so_sanh(self, *, gia_tri_cu: float | None, gia_tri_moi: float | None, chon_lon_hon: bool) -> int:
@@ -145,15 +164,36 @@ class ThoiTiet(BoLamSachDuLieu):
         if chon_lon_hon == (gia_tri_moi > gia_tri_cu):
             return 1
         return -1
+    
+    def _trang_thai_thoi_tiet(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Chia thoi tiet thanh 2 loai: bat loi va quang rao
+        Cac dieu kien:  mua_nhe_toi_da duoi nguong, 
+                        tam_nhin_toi_thieu tren nguong, 
+                        gio_nhe_toi_da duoi nguong thi coi la anh huong khong dang ke)"""
+        
+        nguong_mua = self.cau_hinh.nguong["luong_mua"]["mua_nhe_toi_da"]
+        nguong_tam_nhin = self.cau_hinh.nguong["tam_nhin_xa"]["tam_nhin_toi_thieu"]
+        nguong_gio = self.cau_hinh.nguong["toc_do_gio"]["gio_nhe_toi_da"]
+        nhan_bat_loi = self.cau_hinh.nguong["trang_thai_thoi_tiet"]["nhan_bat_loi"]
+        nhan_quang_rao = self.cau_hinh.nguong["trang_thai_thoi_tiet"]["nhan_quang_rao"]
+        # Mac dinh la quang rao
+        df[self.trang_thai] = nhan_quang_rao
+        #Kiem tra cac dieu kien
+        mua_bat_loi = (df[self.luong_mua] > nguong_mua).fillna(False)
+        tam_nhin_bat_loi = (df[self.tam_nhin_xa] < nguong_tam_nhin).fillna(False)
+        gio_bat_loi = (df[self.toc_do_gio] > nguong_gio).fillna(False)
+        hien_tuong_bat_loi = (df[self.hien_tuong] == "co hien tuong").fillna(False)
+        dieu_kien_bat_loi = mua_bat_loi | tam_nhin_bat_loi | gio_bat_loi | hien_tuong_bat_loi
+        df.loc[dieu_kien_bat_loi, self.trang_thai] = nhan_bat_loi
+        return df
 
     def _chon_theo_dieu_kien(self, *, dong_cu: dict, dong_moi: dict) -> dict:
-        """Chon dong thoi tiet de giu lai theo thu tu uu tien cua dieu kien."""
+        """Chon dong thoi tiet de giu lai theo thu tu uu tien cua dieu kien. (Danh cho gop trung gio)"""
         #Dieu_kien: (ten_cot, chon_lon_hon)
         dieu_kien = [
-            ("HourlyPrecipitation", True),  #1. Chon luong mua chon nhieu hon
-            ("HourlyVisibility", False),    #2. Chon tam nhin it hon
-            ("DailySnowDepth", True),       #3. Chon tuyet nhieu hon
-            ("HourlyWindSpeed", True)       #4. Chon gio lon hon
+            (self.luong_mua, True),       #1. Chon luong mua chon nhieu hon
+            (self.tam_nhin_xa, False),    #2. Chon tam nhin it hon
+            (self.toc_do_gio, True)       #3. Chon gio lon hon
         ]
         for cot, dk in dieu_kien:
             kq = self._so_sanh(gia_tri_cu=dong_cu.get(cot), gia_tri_moi=dong_moi.get(cot), chon_lon_hon=dk)
@@ -161,35 +201,17 @@ class ThoiTiet(BoLamSachDuLieu):
                 return dong_moi
             if kq == -1:
                 return dong_cu
-        #5. Chon co hien tuong
-        if dong_moi.get("HourlyPresentWeatherType") == "bat loi":
+        #4. Chon co hien tuong
+        if dong_moi.get(self.hien_tuong) == "co hien tuong":
             return dong_moi
         return dong_cu
 
-    def _so_nguong(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Cac gia tri thoi tiet duoi nguong thi khong anh huong -> 0.0"""
-        nguong = self.cau_hinh.nguong
-        #Dieu_kien: (ten_cot, gia_tri, chon_lon_hon)
-        dieu_kien = [
-            ("HourlyPrecipitation", nguong["luong_mua"]["mua_nhe_toi_da"], True),
-            ("HourlyVisibility", nguong["tam_nhin_xa"]["tam_nhin_toi_thieu"], False),
-            ("HourlyWindSpeed", nguong["toc_do_gio"]["gio_nhe_toi_da"], True),
-            ("DailySnowDepth", nguong["do_day_tuyet"]["tuyet_mong_toi_da"], True)
-        ]
-        for cot, gia_tri, chon_lon_hon in dieu_kien:
-            if chon_lon_hon:
-                khong_dang_ke = df[cot] <= gia_tri
-            else:
-                khong_dang_ke = df[cot] >= gia_tri
-            df.loc[khong_dang_ke, cot] = 0.0
-        return df
-    
     def _gop_trung_gio(self, df: pd.DataFrame) -> pd.DataFrame:
         """Gop trung ngay, gio, so sanh theo dieu kien da quy dinh de chon giu lai 1 dong."""
         ket_qua: dict[tuple, dict] = {}
         for dong in df.to_dict("records"):
-            ngay = dong.get("DATE")
-            gio = dong.get("TIME")
+            ngay = dong.get(self.ngay)
+            gio = dong.get(self.gio)
             if pd.isna(ngay) or pd.isna(gio):
                 continue
             khoa = (ngay, gio)
@@ -202,7 +224,8 @@ class ThoiTiet(BoLamSachDuLieu):
 def _chon_bo_lam_sach(df: pd.DataFrame) -> BoLamSachDuLieu:
     """Chon bo lam sach cho du lieu dua vao ten cot"""
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
-    if "CRASH DATE" in df.columns and "CRASH TIME" in df.columns:
+    cot_tai_nan = cau_hinh.danh_sach_cot["cot_tai_nan"]
+    if cot_tai_nan["ngay_tai_nan"] in df.columns and cot_tai_nan["gio_tai_nan"] in df.columns:
         return TaiNan(cau_hinh)
     return ThoiTiet(cau_hinh)
 
@@ -212,21 +235,27 @@ def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
 
 class ThongKe(BoLamSachDuLieu):
     """Tinh thong ke truoc va sau khi lam sach."""
+    def __init__(self, cau_hinh: CauHinhDuAn) -> None:
+        super().__init__(cau_hinh)
+        self.cot = self.cau_hinh.danh_sach_cot
+
+    def _chon_nhom_cot(self, df: pd.DataFrame)-> tuple[list[str], list[str]]:
+        thoi_tiet = self.cot["cot_tai_nan"]["ngay_tai_nan"] in df.columns
+        tai_nan = self.cot["cot_thoi_tiet"]["ngay"] in df.columns
+        if thoi_tiet and tai_nan:
+            nhom = self.cot["cot_gop"]
+        elif tai_nan:
+            nhom = self.cot["cot_tai_nan"]
+        else:
+            nhom = self.cot["cot_thoi_tiet"]
+        cot_bat_buoc = [v for v in nhom.values() if isinstance(v, str)]
+        cot_duoc_thieu = list(nhom.get("loai_xe_khong_bat_buoc", []))
+        return cot_bat_buoc, cot_duoc_thieu
+    
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
-        cot_bat_buoc, cot_duoc_thieu = self._chon_cot(df)
+        cot_bat_buoc, cot_duoc_thieu = self._chon_nhom_cot(df)
         self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
         return df
-
-    def _chon_cot(self, df: pd.DataFrame) -> tuple[list[str], list[str]]:
-        """Chon list cot bat buoc phu hop voi bo du lieu"""
-        if "CRASH DATE" in df.columns and "CRASH TIME" in df.columns:
-            cot_bat_buoc = list(self.cau_hinh.danh_sach_cot.get("cot_tai_nan", []))
-            cot_duoc_thieu = ["VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5"]
-            return cot_bat_buoc, cot_duoc_thieu
-        cot_duoc_thieu = ["DailySnowDepth"]
-        cot_bat_buoc = list(self.cau_hinh.danh_sach_cot.get("cot_thoi_tiet", [])) 
-        #dung list de sau co the them bot ma khong anh huong du lieu goc (sao chep nong)
-        return cot_bat_buoc, cot_duoc_thieu
 
     def tinh_thong_ke(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         """Tra ve dict ten chi so thong ke (gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa) -> so luong cua bo du lieu sau lam sach."""
