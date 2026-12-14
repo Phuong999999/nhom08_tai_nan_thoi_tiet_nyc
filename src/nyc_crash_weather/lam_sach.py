@@ -111,8 +111,8 @@ class ThoiTiet(BoLamSachDuLieu):
     def _chuan_hoa_so(self, df: pd.DataFrame) -> pd.DataFrame:
         """Goi cac ham de ep kieu so va xu li cac gia tri thoi tiet."""
         df = self._chuan_hoa_mua(df, self.luong_mua)
-        df = self._chuan_hoa_gio(df, self.tam_nhin_xa)
-        df = self._chuan_hoa_tam_nhin(df, self.toc_do_gio)
+        df = self._chuan_hoa_gio(df, self.toc_do_gio)
+        df = self._chuan_hoa_tam_nhin(df, self.tam_nhin_xa)
         return df
 
     def _chuan_hoa_mua(self, df: pd.DataFrame, cot: str) -> pd.DataFrame:
@@ -240,8 +240,8 @@ class ThongKe(BoLamSachDuLieu):
         self.cot = self.cau_hinh.danh_sach_cot
 
     def _chon_nhom_cot(self, df: pd.DataFrame)-> tuple[list[str], list[str]]:
-        thoi_tiet = self.cot["cot_tai_nan"]["ngay_tai_nan"] in df.columns
-        tai_nan = self.cot["cot_thoi_tiet"]["ngay"] in df.columns
+        tai_nan = self.cot["cot_tai_nan"]["ngay_tai_nan"] in df.columns
+        thoi_tiet = self.cot["cot_thoi_tiet"]["luong_mua"] in df.columns
         if thoi_tiet and tai_nan:
             nhom = self.cot["cot_gop"]
         elif tai_nan:
