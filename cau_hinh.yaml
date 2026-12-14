@@ -8,6 +8,7 @@ duong_dan:
  interim:
   tai_nan_loc: data/interim/tai_nan_loc.csv
   thoi_tiet_loc: data/interim/thoi_tiet_loc.csv
+  du_lieu_gop: data/interim/du_lieu_gop.csv
  processed:
   tai_nan_sach: data/processed/tai_nan_sach.csv
   thoi_tiet_sach: data/processed/thoi_tiet_sach.csv
@@ -19,22 +20,38 @@ duong_dan:
 
 danh_sach_cot:
  cot_tai_nan:
-  - CRASH DATE
-  - CRASH TIME
-  - NUMBER OF PERSONS INJURED
-  - NUMBER OF PERSONS KILLED
-  - VEHICLE TYPE CODE 1
-  - VEHICLE TYPE CODE 2
-  - VEHICLE TYPE CODE 3
-  - VEHICLE TYPE CODE 4
-  - VEHICLE TYPE CODE 5
+  ngay_tai_nan: CRASH DATE
+  gio_tai_nan: CRASH TIME
+  so_nguoi_bi_thuong: NUMBER OF PERSONS INJURED
+  so_nguoi_tu_vong: NUMBER OF PERSONS KILLED
+  loai_xe: VEHICLE TYPE CODE 1
+  loai_xe_khong_bat_buoc:
+   - VEHICLE TYPE CODE 2
+   - VEHICLE TYPE CODE 3
+   - VEHICLE TYPE CODE 4
+   - VEHICLE TYPE CODE 5
  cot_thoi_tiet:
-  - DATE
-  - HourlyPrecipitation
-  - HourlyVisibility
-  - HourlyWindSpeed
-  - HourlyPresentWeatherType
-  - DailySnowDepth
+  ngay: DATE
+  luong_mua: HourlyPrecipitation
+  tam_nhin_xa: HourlyVisibility
+  toc_do_gio: HourlyWindSpeed
+  hien_tuong: HourlyPresentWeatherType
+ cot_gop:
+  ngay_tai_nan: CRASH DATE
+  gio_tai_nan: CRASH TIME
+  so_nguoi_bi_thuong: NUMBER OF PERSONS INJURED
+  so_nguoi_tu_vong: NUMBER OF PERSONS KILLED
+  loai_xe: VEHICLE TYPE CODE 1
+  loai_xe_khong_bat_buoc:
+   - VEHICLE TYPE CODE 2
+   - VEHICLE TYPE CODE 3
+   - VEHICLE TYPE CODE 4
+   - VEHICLE TYPE CODE 5
+  luong_mua: HourlyPrecipitation
+  tam_nhin_xa: HourlyVisibility
+  toc_do_gio: HourlyWindSpeed
+  hien_tuong: HourlyPresentWeatherType
+  trang_thai_thoi_tiet: WeatherStatus
 
 quy_tac_chuan_hoa:
  thoi_gian:
@@ -54,30 +71,30 @@ quy_tac_chuan_hoa:
    - VEHICLE TYPE CODE 5
   chuan_hoa_chuoi: str.lower().strip()
   chia_theo_nhom: #chia nhom cac gia tri pho bien trong bang so lieu
-   XE_CON_CA_NHAN:
-    - SEDAN
-    - 4 DR SEDAN
-    - PASSENGER VEHICLE
-    - STATION WAGON/SPORT UTILITY VEHICLE
-    - SPORT UTILITY / STATION WAGON
-   XE_DICH_VU:
-    - TAXI
-    - LIVERY VEHICLE
-   XE_BAN_TAI_VAN:
-    - PICK-UP TRUCK
-    - VAN
-   XE_TAI_DAU_KEO:
-    - BOX TRUCK
-    - TRACTOR TRUCK DIESEL
-    - LARGE COM VEH(6 OR MORE TIRES)
-    - SMALL COM VEH(4 TIRES)
-   XE_BUYT:
-    - BUS
-   XE_HAI_BANH:
-    - BIKE
-   CON_LAI:
-    - UNKNOWN
-    - OTHER
+   xe_con_ca_nhan:
+    - sedan
+    - 4 dr sedan
+    - passenger vehicle
+    - station wagon / sport utility vehicle
+    - sport utility / station wagon
+   xe_dich_vu:
+    - taxi
+    - livery vehicle
+   xe_ban_tai_van:
+    - pick-up truck
+    - van
+   xe_tai_dau_keo:
+    - box truck
+    - tractor truck diesel
+    - large com veh(6 or more tires)
+    - small com veh(4 tires)
+   xe_buyt:
+    - bus
+   xe_hai_banh:
+    - bike
+   con_lai:
+    - unknown
+    - other
 
 nguong:
  luong_mua: #HourlyPrecipitation
@@ -89,6 +106,6 @@ nguong:
  toc_do_gio: #HourlyWindSpeed 
   don_vi: m/s
   gio_nhe_toi_da: 12 #o duoi nguong thi coi la anh huong khong dang ke
- do_day_tuyet: #DailySnowDepth
-  don_vi: mm
-  tuyet_mong_toi_da: 10 #o duoi nguong thi coi la anh huong khong dang ke
+ trang_thai_thoi_tiet: #WeatherStatus
+  nhan_bat_loi: bat_loi
+  nhan_quang_rao: quang_rao
