@@ -6,12 +6,10 @@ duong_dan:
   thoi_tiet: data/raw/LCD_USW00094728_2022.csv
  external:
  interim:
-  tai_nan_loc: data/interim/tai_nan_loc.csv
-  thoi_tiet_loc: data/interim/thoi_tiet_loc.csv
-  du_lieu_gop: data/interim/du_lieu_gop.csv
+  tai_nan_loc: data/interim/tai_nan_sach.csv
+  thoi_tiet_loc: data/interim/thoi_tiet_sach.csv
  processed:
-  tai_nan_sach: data/processed/tai_nan_sach.csv
-  thoi_tiet_sach: data/processed/thoi_tiet_sach.csv
+  du_lieu_gop: data/interim/du_lieu_gop.csv
  ket_qua:
   hinh: ket_qua/hinh
   bang: ket_qua/bang
@@ -71,41 +69,41 @@ quy_tac_chuan_hoa:
    - VEHICLE TYPE CODE 5
   chuan_hoa_chuoi: str.lower().strip()
   chia_theo_nhom: #chia nhom cac gia tri pho bien trong bang so lieu
-   xe_con_ca_nhan:
+   xe con ca nhan:
     - sedan
     - 4 dr sedan
     - passenger vehicle
     - station wagon / sport utility vehicle
     - sport utility / station wagon
-   xe_dich_vu:
+   xe dich vu:
     - taxi
     - livery vehicle
-   xe_ban_tai_van:
+   xe ban tai van:
     - pick-up truck
     - van
-   xe_tai_dau_keo:
+   xe tai dau keo:
     - box truck
     - tractor truck diesel
     - large com veh(6 or more tires)
     - small com veh(4 tires)
-   xe_buyt:
+   xe buyt:
     - bus
-   xe_hai_banh:
+   xe hai banh:
     - bike
-   con_lai:
+   con lai:
     - unknown
     - other
 
 nguong:
  luong_mua: #HourlyPrecipitation
   don_vi: mm/h
-  mua_nhe_toi_da: 0.5 #o duoi nguong thi coi la anh huong khong dang ke
+  mua_nhe_toi_da: 2.5 #o duoi nguong thi coi la anh huong khong dang ke
  tam_nhin_xa: #HourlyVisibility
   don_vi: km
-  tam_nhin_toi_thieu: 1.6 #o tren nguong thi coi la anh huong khong dang ke
+  tam_nhin_toi_thieu: 1 #o tren nguong thi coi la anh huong khong dang ke
  toc_do_gio: #HourlyWindSpeed 
   don_vi: m/s
-  gio_nhe_toi_da: 12 #o duoi nguong thi coi la anh huong khong dang ke
+  gio_nhe_toi_da: 10.8 #o duoi nguong thi coi la anh huong khong dang ke
  trang_thai_thoi_tiet: #WeatherStatus
-  nhan_bat_loi: bat_loi
-  nhan_quang_rao: quang_rao
+  nhan_bat_loi: bat loi
+  nhan_quang_rao: quang rao
