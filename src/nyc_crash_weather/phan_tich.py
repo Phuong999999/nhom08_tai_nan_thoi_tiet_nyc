@@ -5,27 +5,40 @@ from .lop_co_so import BoPhanTich, DuLieuRongError
 
 logger = logging.getLogger(__name__)
 
-def gop_du_lieu(df_tai_nan: pd.DataFrame, df_thoi_tiet: pd.DataFrame, nam_loc: str | None = "2022") -> pd.DataFrame:
+def gop_du_lieu(df_tai_nan: pd.DataFrame, df_thoi_tiet: pd.DataFrame) -> pd.DataFrame:
     """Gop hai bang du lieu theo khoa chung va loc bo cac cot khong can dung."""
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
-    cot_tn = [c for c in cau_hinh.danh_sach_cot["cot_tai_nan"] if c in df_tai_nan.columns]
-    cot_tt = [c for c in cau_hinh.danh_sach_cot["cot_thoi_tiet"] if c in df_thoi_tiet.columns]
+    nam_loc = cau_hinh.loc_du_lieu["nam_loc"]
+    ds_cot_tn_ch = cau_hinh.danh_sach_cot["cot_tai_nan"]
+    ds_cot_tt_ch = cau_hinh.danh_sach_cot["cot_thoi_tiet"]
 
-    if "TIME" in df_thoi_tiet.columns and "TIME" not in cot_tt:
-        cot_tt.append("TIME")
+    ds_cot_tn = [v for v in ds_cot_tn_ch.values() if isinstance(v, str)] + list(ds_cot_tn_ch.get("loai_xe_khong_bat_buoc", []))
+    ds_cot_tt = [v for v in ds_cot_tt_ch.values() if isinstance(v, str)]
+
+    cot_tn = [c for c in ds_cot_tn if c in df_tai_nan.columns]
+    cot_tt = [c for c in ds_cot_tt if c in df_thoi_tiet.columns]
+
+    cot_ngay_tn = ds_cot_tn_ch["ngay_tai_nan"]
+    cot_gio_tn = ds_cot_tn_ch["gio_tai_nan"]
+    cot_ngay_tt = ds_cot_tt_ch["ngay"]
+    cot_gio_tt = ds_cot_tt_ch.get("gio", "TIME")
+    cot_tttt_tt = ds_cot_tt_ch.get("trang_thai_thoi_tiet", "WeatherStatus")
+
+    if cot_gio_tt in df_thoi_tiet.columns and cot_gio_tt not in cot_tt:
+        cot_tt.append(cot_gio_tt)
+    if cot_tttt_tt in df_thoi_tiet.columns and cot_tttt_tt not in cot_tt:
+            cot_tt.append(cot_tttt_tt)
 
     tn = df_tai_nan[cot_tn].copy()
     tt = df_thoi_tiet[cot_tt].copy()
-
     if nam_loc is not None:
-        tn = tn[tn["CRASH DATE"].astype("string").str.endswith(f"/{nam_loc}")].copy()
-        tt = tt[tt["DATE"].astype("string").str.endswith(f"/{nam_loc}")].copy()
-
+        tn = tn[tn[cot_ngay_tn].astype("string").str.endswith(f"/{nam_loc}")].copy()
+        tt = tt[tt[cot_ngay_tt].astype("string").str.endswith(f"/{nam_loc}")].copy()
     truoc = len(tn)
     ket_qua = tn.merge(tt, 
-                       left_on=["CRASH DATE", "CRASH TIME"], 
-                       right_on=["DATE", "TIME"], 
-                       how="left", validate="many_to_one").drop(columns=["DATE", "TIME"])
+                       left_on=[cot_ngay_tn, cot_gio_tn], 
+                       right_on=[cot_ngay_tt, cot_gio_tt], 
+                       how="left", validate="many_to_one").drop(columns=[cot_ngay_tt, cot_gio_tt])
     logger.info(f"Gop tai nan va thoi tiet trong nam {nam_loc}: {truoc} -> {len(ket_qua)} dong.")
     return ket_qua
 

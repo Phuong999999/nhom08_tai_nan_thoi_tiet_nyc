@@ -16,6 +16,9 @@ duong_dan:
   tom_tat: ket_qua/tom_tat.json
   nhat_ky: nhat_ky.log
 
+loc_du_lieu:
+ nam_loc: 2022
+
 danh_sach_cot:
  cot_tai_nan:
   ngay_tai_nan: CRASH DATE
