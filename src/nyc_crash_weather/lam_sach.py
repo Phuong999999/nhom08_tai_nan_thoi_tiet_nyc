@@ -93,8 +93,8 @@ class ThoiTiet(BoLamSachDuLieu):
         kq = self._xoa_ban_ghi_trung(kq)
         kq = self._chuan_hoa_so(kq)
         kq = self._chuan_hoa_chuoi(kq, self.hien_tuong)
-        kq = self._trang_thai_thoi_tiet(kq)
-        return self._gop_trung_gio(kq)
+        kq = self._gop_trung_gio(kq)
+        return self._trang_thai_thoi_tiet(kq)
 
     def _chuan_hoa_thoi_gian(self, df: pd.DataFrame) -> pd.DataFrame:
         """Tach cot DATE thanh 2 cot Date, Time"""
@@ -166,29 +166,39 @@ class ThoiTiet(BoLamSachDuLieu):
         return -1
     
     def _trang_thai_thoi_tiet(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Chia thoi tiet thanh 2 loai: bat loi va quang rao
+        """Chia thoi tiet thanh 2 loai: bat loi, khong ro va quang rao
         Cac dieu kien:  mua_nhe_toi_da duoi nguong, 
                         tam_nhin_toi_thieu tren nguong, 
-                        gio_nhe_toi_da duoi nguong thi coi la anh huong khong dang ke)"""
+                        gio_nhe_toi_da duoi nguong thi coi la anh huong khong dang ke
+                        neu thieu mot dieu kien + khong dieu kien nao duoi nguong -> khong ro)"""
         
         nguong_mua = self.cau_hinh.nguong["luong_mua"]["mua_nhe_toi_da"]
         nguong_tam_nhin = self.cau_hinh.nguong["tam_nhin_xa"]["tam_nhin_toi_thieu"]
         nguong_gio = self.cau_hinh.nguong["toc_do_gio"]["gio_nhe_toi_da"]
         nhan_bat_loi = self.cau_hinh.nguong["trang_thai_thoi_tiet"]["nhan_bat_loi"]
         nhan_quang_rao = self.cau_hinh.nguong["trang_thai_thoi_tiet"]["nhan_quang_rao"]
+        nhan_khong_ro = self.cau_hinh.nguong["trang_thai_thoi_tiet"]["nhan_khong_ro"]
+
         # Mac dinh la quang rao
         df[self.trang_thai] = nhan_quang_rao
+
+        #Kiem tra thieu dieu kien
+        thieu_dieu_lien = (df[self.luong_mua].isna()| df[self.tam_nhin_xa].isna()| df[self.toc_do_gio].isna()| df[self.hien_tuong].isna())
+        
         #Kiem tra cac dieu kien
         mua_bat_loi = (df[self.luong_mua] > nguong_mua).fillna(False)
         tam_nhin_bat_loi = (df[self.tam_nhin_xa] < nguong_tam_nhin).fillna(False)
         gio_bat_loi = (df[self.toc_do_gio] > nguong_gio).fillna(False)
         hien_tuong_bat_loi = (df[self.hien_tuong] == "co hien tuong").fillna(False)
         dieu_kien_bat_loi = mua_bat_loi | tam_nhin_bat_loi | gio_bat_loi | hien_tuong_bat_loi
+
+        df.loc[thieu_dieu_lien & ~dieu_kien_bat_loi, self.trang_thai] = nhan_khong_ro
         df.loc[dieu_kien_bat_loi, self.trang_thai] = nhan_bat_loi
         return df
 
     def _chon_theo_dieu_kien(self, *, dong_cu: dict, dong_moi: dict) -> dict:
         """Chon dong thoi tiet de giu lai theo thu tu uu tien cua dieu kien. (Danh cho gop trung gio)"""
+        gop = dict(dong_cu)
         #Dieu_kien: (ten_cot, chon_lon_hon)
         dieu_kien = [
             (self.luong_mua, True),       #1. Chon luong mua chon nhieu hon
@@ -198,13 +208,13 @@ class ThoiTiet(BoLamSachDuLieu):
         for cot, dk in dieu_kien:
             kq = self._so_sanh(gia_tri_cu=dong_cu.get(cot), gia_tri_moi=dong_moi.get(cot), chon_lon_hon=dk)
             if kq == 1:
-                return dong_moi
-            if kq == -1:
-                return dong_cu
+                gop[cot] = dong_moi.get(cot)
         #4. Chon co hien tuong
-        if dong_moi.get(self.hien_tuong) == "co hien tuong":
-            return dong_moi
-        return dong_cu
+        ht_cu = gop.get(self.hien_tuong)
+        ht_moi = dong_moi.get(self.hien_tuong)
+        if ht_moi == "co hien tuong" or pd.isna(ht_cu):
+            gop[self.hien_tuong] = ht_moi  
+        return gop
 
     def _gop_trung_gio(self, df: pd.DataFrame) -> pd.DataFrame:
         """Gop trung ngay, gio, so sanh theo dieu kien da quy dinh de chon giu lai 1 dong."""
