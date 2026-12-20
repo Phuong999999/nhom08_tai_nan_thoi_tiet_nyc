@@ -19,7 +19,7 @@ def test_lam_sach_bang_rong() -> None:
 
 def test_lam_sach_bang_thoi_tiet_thieu_cot_bat_buoc() -> None:
     cau_hinh = CauHinhDuAn.tu_yaml(DUONG_DAN_CAU_HINH)
-    ten_cot = cau_hinh.danh_sach_cot["cot_thoi_tiet"][0]
+    ten_cot = cau_hinh.danh_sach_cot["cot_thoi_tiet"]["tam_nhin_xa"]
     df_thieu = pd.read_csv(DUONG_DAN_THOI_TIET).drop(columns=ten_cot)
     with pytest.raises(ThieuCotError, match=ten_cot):
         lam_sach(df_thieu)
@@ -61,14 +61,14 @@ def test_thong_ke_lam_sach_bang_tai_nan_thuong() -> None:
     assert kq == {"gia_tri_thieu": 0,
                 "ban_ghi_trung": 0,
                 "kieu_sai": 0,
-                "danh_muc_chuan_hoa": 225}
+                "danh_muc_chuan_hoa": 225} ### TÍNH LẠI
 
 def test_thong_ke_lam_sach_bang_thoi_tiet_thuong() -> None:
     df_truoc = pd.read_csv(DUONG_DAN_THOI_TIET)
     df_sau = lam_sach(df_truoc)
     kq = thong_ke_lam_sach(df_truoc, df_sau)
 
-    assert kq == {"gia_tri_thieu": 0,
+    assert kq == {"gia_tri_thieu": 3537,
                 "ban_ghi_trung": 0,
-                "kieu_sai": 0,
-                "danh_muc_chuan_hoa": 225} ##can sua so dua theo du lieu mau chinh thuc   
+                "kieu_sai": 10,
+                "danh_muc_chuan_hoa": 317} ##can sua so dua theo du lieu mau chinh thuc   

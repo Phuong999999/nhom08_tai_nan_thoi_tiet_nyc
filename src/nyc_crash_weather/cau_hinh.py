@@ -5,7 +5,7 @@ THU_MUC_GOC = Path(__file__).resolve().parents[2]
 KHOA_BAT_BUOC = ('duong_dan', 'nguong', 'danh_sach_cot', 'quy_tac_chuan_hoa', 'seed', 'loc_du_lieu')
 KHOA_DUONG_DAN = {'raw': ('tai_nan', 'thoi_tiet'),
                   'external': (),
-                  'interim': ('tai_nan_loc', 'thoi_tiet_loc'),
+                  'interim': ('tai_nan_sach', 'thoi_tiet_sach'),
                   'processed': ('du_lieu_gop',),
                   'ket_qua': ('hinh', 'bang', 'tom_tat', 'nhat_ky')}
 
