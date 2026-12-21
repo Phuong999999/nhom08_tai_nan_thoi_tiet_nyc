@@ -238,22 +238,35 @@ class BoTongHop():
             }, index=rong.index,).reset_index()
     
     def _bang_dieu_kien_hoac_trang_thai(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
-        if all(x in [self.mua, self.tam_nhin, self.gio] for x in theo):
+        if all(x in [self.mua, self.tam_nhin, self.gio, self.hien_tuong] for x in theo):
             df_xu_ly = self._danh_dau_vuot_nguong(df)
-            theo = ["vuot_nguong"]
+            theo = ["dieu_kien_thoi_tiet"]
         else:
             df_xu_ly = df.copy()
         bang = df_xu_ly.assign(co_tv=self._danh_dau_thuong_vong(df_xu_ly))
         nhom = bang.groupby(theo, dropna=False)["co_tv"]
-        kq = nhom.size().reset_index(name="tong_so_luot")
-        kq["so_luot_co_thuong_vong"] = nhom.sum().to_numpy()
+        kq = nhom.sum().reset_index(name="so_luot_co_thuong_vong")
+        kq["tong_so_luot"] = nhom.size().to_numpy()
         kq["ty_le_thuong_vong"] = self._tinh_ty_le(kq['so_luot_co_thuong_vong'], kq["tong_so_luot"])
-        return kq 
-        
-        
-
-    def _bang_phuong_tien(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
-        pass
+        return kq.sort_values("ty_le_thuong_vong", ascending=False).reset_index(drop=True)
+    
+    def _bang_co_cau_phuong_tien(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        cot_nhom = "nhom_phuong_tien"
+        df_dai = self._xu_ly_phuong_tien(df, theo)
+        bang = df_dai.assign(co_tv=self._danh_dau_thuong_vong(df_dai))
+        nhom = bang.groupby([cot_nhom, self.trang_thai], dropna=False)["co_tv"]
+        bang_dai = nhom.sum().reset_index(name="so_luot_tv")
+        rong = bang_dai.pivot(index = cot_nhom,
+                                columns = self.trang_thai,
+                                values = ["so_luot_tv"]).fillna(0)
+        tv_bl = rong["so_luot_tv"].get("bat loi", 0)
+        tong_tv_bl = int(tv_bl.sum())
+        ty_trong = (tv_bl / tong_tv_bl) * 100 if tong_tv_bl > 0 else pd.Series(0.0, index=rong.index)
+        kq = pd.DataFrame({
+            "so_luot_tv_bat_loi": tv_bl,
+            "ty_trong": round(ty_trong, 2)
+            }, index=rong.index).reset_index()
+        return kq.sort_values("ty_trong", ascending=False).reset_index(drop=True)
     
     def _chon_mau_bang(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         theo_set = set(theo)
