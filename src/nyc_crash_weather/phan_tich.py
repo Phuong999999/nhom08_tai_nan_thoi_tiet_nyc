@@ -105,21 +105,35 @@ class PhanTichPhuongTien(BoPhanTich):
         """Lay gia tri dung sau cua cap tuple."""
         return cap[1]
 
-    def _dem_luot_nhom_phuong_tien(self, df: pd.DataFrame) -> pd.Series:
-        """Dem so luot cac nhom phuong tien."""
-        cac_dong = df[(df[self.trang_thai] == self.nguong["nhan_bat_loi"]) & self._co_thuong_vong(df)]
+    def _dem_tong_luot_nhom_pt(self, df: pd.DataFrame, nhan: str) -> pd.Series:
+        """Dem tong so luot phuong tien theo nhom."""
+        cac_dong = df[df[self.trang_thai] == nhan]
+        return cac_dong[self.phuong_tien].melt()["value"].dropna().value_counts()
+    
+    def _dem_luot_nhom_phuong_tien(self, df: pd.DataFrame, nhan: str) -> pd.Series:
+        """Dem so luot cac nhom phuong tien theo nhan trang thai thoi tiet."""
+        cac_dong = df[(df[self.trang_thai] == nhan) & self._co_thuong_vong(df)]
         return cac_dong[self.phuong_tien].melt()["value"].dropna().value_counts()
 
     def phan_tich(self, df: pd.DataFrame) -> dict[str, object]:
         """Phan tich du lieu de tra loi ve hai cau hoi phan tich."""
         self.kiem_tra_dau_vao(df)
-        dem = self._dem_luot_nhom_phuong_tien(df)
-        if dem.empty:
+        nhan = self.cau_hinh.nguong["trang_thai_thoi_tiet"]
+        dem_bat_loi = self._dem_luot_nhom_phuong_tien(df, nhan["nhan_bat_loi"])
+        dem_quang_rao = self._dem_luot_nhom_phuong_tien(df, nhan["nhan_quang_rao"])
+        tong_bat_loi = self._dem_tong_luot_nhom_pt(df, nhan["nhan_bat_loi"])
+        tong_quang_rao = self._dem_tong_luot_nhom_pt(df, nhan["nhan_quang_rao"])
+        if tong_bat_loi.empty or tong_quang_rao.empty:
             raise DuLieuRongError("Khong co vu thuong vong nao khi thoi tiet bat loi.")
-        ty_trong = (dem / int(dem.sum()) * 100)
-        nhom_lon_nhat, ty_trong_lon_nhat = max(ty_trong.items(), key=self._lay_gia_tri)
+        dem_bat_loi = dem_bat_loi.reindex(tong_bat_loi.index, fill_value=0)
+        dem_quang_rao = dem_quang_rao.reindex(tong_quang_rao.index, fill_value=0)
+        ty_le_bat_loi = (dem_bat_loi / tong_bat_loi) * 100
+        ty_le_quang_rao = (dem_quang_rao / tong_quang_rao) * 100
+        rr = ty_le_bat_loi / ty_le_quang_rao
+        rr = rr.replace("inf", "nan").dropna()
+        nhom_lon_nhat, rr_lon_nhat = max(rr.items(), key=self._lay_gia_tri)
         return {"nhom_phuong_tien_cao_nhat": nhom_lon_nhat,
-                "ty_trong_nhom_phuong_tien_cao_nhat": ty_trong_lon_nhat}
+                "ty_so_giua_bat_loi_va_quang_rao_cao_nhat": rr_lon_nhat}
 
 class BoTraLoi:
     """Chay cac bo phan tich va gop ket qua ve mot dict."""
@@ -136,6 +150,7 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
 
 class BoTongHop():
     """Tong hop du lieu."""
+
 
     def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
         if cau_hinh is None:
