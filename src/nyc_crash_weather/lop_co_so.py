@@ -103,7 +103,7 @@ class BoPhanTich(ABC):
         ds_cot = []
         for cot in self.cot.values():
             ds_cot.extend(cot if isinstance(cot, list) else [cot])
-            return [c for c in ds_cot if c not in set(self.cot_bat_buoc)]
+        return [c for c in ds_cot if c not in set(self.cot_bat_buoc)]
 
     def kiem_tra_dau_vao(self, df: pd.DataFrame) -> None:
         """Kiem tra 3 ca bien: bang rong, bang thieu mot cot bat buoc, cot toan gia tri thieu."""
@@ -117,3 +117,4 @@ class BoPhanTich(ABC):
     @abstractmethod
     def phan_tich(self, df: pd.DataFrame) -> dict[str, object]:
         """Phan tich du lieu de tra loi cau hoi."""
+        

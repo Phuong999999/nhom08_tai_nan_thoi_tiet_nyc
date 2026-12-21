@@ -107,6 +107,9 @@ nguong:
  toc_do_gio: #HourlyWindSpeed 
   don_vi: m/s
   gio_nhe_toi_da: 10.8 #o duoi nguong thi coi la anh huong khong dang ke
+ hien_tuong_thoi_tiet: #HourlyPresentWeatherType
+  nhan_co_hien_tuong: "co hien tuong"
+  nhan_khong_co_hien_tuong: "khong co hien tuong"
  trang_thai_thoi_tiet: #WeatherStatus
   nhan_bat_loi: bat loi
   nhan_quang_rao: quang rao

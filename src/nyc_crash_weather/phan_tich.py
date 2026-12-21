@@ -2,7 +2,7 @@ import logging
 import pandas as pd
 import numpy as np
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
-from .lop_co_so import BoPhanTich, DuLieuRongError
+from .lop_co_so import BoPhanTich, BoKiemTraDauVao, DuLieuRongError
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +41,8 @@ def gop_du_lieu(df_tai_nan: pd.DataFrame, df_thoi_tiet: pd.DataFrame) -> pd.Data
                        right_on=[cot_ngay_tt, cot_gio_tt], 
                        how="left", validate="many_to_one").drop(columns=[cot_ngay_tt, cot_gio_tt])
     logger.info(f"Gop tai nan va thoi tiet trong nam {nam_loc}: {truoc} -> {len(ket_qua)} dong.")
+    nhan_khong_ro = cau_hinh.nguong["trang_thai_thoi_tiet"]["nhan_khong_ro"]
+    ket_qua[cot_tttt_tt] = ket_qua[cot_tttt_tt].fillna(nhan_khong_ro)
     return ket_qua
 
 class PhanTichThuongVong(BoPhanTich):
@@ -133,13 +135,129 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     return BoTraLoi([PhanTichThuongVong(), PhanTichPhuongTien()]).tra_loi(df)
 
 class BoTongHop():
+    """Tong hop du lieu."""
+
     def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
         if cau_hinh is None:
             self.cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
-        self.theo_cot = []
+        else:
+            self.cau_hinh = cau_hinh
+        self.cot = self.cau_hinh.danh_sach_cot["cot_gop"]
+        self.bi_thuong = self.cot["so_nguoi_bi_thuong"]
+        self.tu_vong = self.cot["so_nguoi_tu_vong"]
+        self.mua = self.cot["luong_mua"]
+        self.tam_nhin = self.cot["tam_nhin_xa"]
+        self.gio = self.cot["toc_do_gio"]
+        self.trang_thai = self.cot["trang_thai_thoi_tiet"]
+        self.phuong_tien = [self.cot["loai_xe"], *self.cot["loai_xe_khong_bat_buoc"]]
+        self.nguong = self.cau_hinh.nguong
+        self.nguong_mua = self.nguong["luong_mua"]["mua_nhe_toi_da"]
+        self.nguong_tam_nhin = self.nguong["tam_nhin_xa"]["tam_nhin_toi_thieu"]
+        self.nguong_gio = self.nguong["toc_do_gio"]["gio_nhe_toi_da"]
+        self.nhan = self.nguong["trang_thai_thoi_tiet"]
+                          
 
-    def _bang_thuong_vong(self, cac_cot: list[str], df: pd.DataFrame) -> pd.DataFrame:
+    def _kiem_tra_dau_vao(self, df: pd.DataFrame, theo: list[str]) -> None:
+        BoKiemTraDauVao(theo, self.cot["loai_xe_khong_bat_buoc"]).kiem_tra_dau_vao(df)
+
+    def _danh_dau_thuong_vong(self, df: pd.DataFrame) -> pd.Series:
+        return (df[self.cot["so_nguoi_bi_thuong"]] > 0) | (df[self.cot["so_nguoi_tu_vong"]] > 0)
+
+    @staticmethod
+    def _tinh_ty_le(tu: pd.Series, mau: pd.Series) -> pd.Series:
+        mau = mau.replace(0, float("nan"))
+        return ((tu / mau) * 100).round(2)
+
+    def _xu_ly_phuong_tien(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        cot_pt_chon = [c for c in theo if c in df.columns and c in self.phuong_tien]
+        cot_pt_bo = [c for c in self.phuong_tien if c in df.columns and c not in cot_pt_chon]
+        df_bo = df.drop(columns = cot_pt_bo)
+        id_vars = [c for c in df_bo.columns if c not in cot_pt_chon]
+        df_dai = df_bo.melt(
+            id_vars = id_vars,
+            value_vars = cot_pt_chon,
+            var_name = "cac_nhom_pt",
+            value_name= "nhom_phuong_tien"
+            ).dropna(subset= ["nhom_phuong_tien"]).reset_index(drop=True)
+        return df_dai
+
+    def _danh_dau_vuot_nguong(self, df: pd.DataFrame) -> pd.DataFrame:
+        vuot_mua = (df[self.mua] >= self.nguong_mua).fillna(False)
+        vuot_tam_nhin = (df[self.tam_nhin] <= self.nguong_tam_nhin).fillna(False)
+        vuot_gio = (df[self.gio] >= self.nguong_gio).fillna(False)
+        kq = df.copy()
+        kq["vuot_nguong"] = "K"
+        kq.loc[vuot_gio, "vuot_nguong"] = "G"
+        kq.loc[vuot_tam_nhin, "vuot_nguong"] = "T"
+        kq.loc[vuot_mua, "vuot_nguong"] = "M"
+        kq.loc[df[self.trang_thai] == self.nhan["nhan_quang_rao"], "vuot_nguong"] = "Q"
+        return kq
+
+    def _bang_phuong_tien_va_trang_thai(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        cot_nhom = "nhom_phuong_tien"
+        df_dai = self._xu_ly_phuong_tien(df, theo)
+        bang = df_dai.assign(co_tv=self._danh_dau_thuong_vong(df_dai))
+        nhom = bang.groupby([cot_nhom, self.trang_thai], dropna=False)["co_tv"]
+        bang_dai = nhom.size().reset_index(name="tong_luot")
+        bang_dai["so_luot_tv"] = nhom.sum().to_numpy()
+        rong = bang_dai.pivot(index = cot_nhom,
+                              columns = self.trang_thai,
+                              values = ["so_luot_tv", "tong_luot"],
+                              fill_value=0)
+        tv_bl = rong["so_luot_tv"].get("bat loi", 0)
+        tv_qr = rong["so_luot_tv"].get("quang rao", 0)
+        tong_bl = rong["tong_luot"].get("bat loi", 0)
+        tong_qr = rong["tong_luot"].get("quang rao", 0)
+
+        ty_le_bl = self._tinh_ty_le(tv_bl, tong_bl)
+        ty_le_qr = self._tinh_ty_le(tv_qr, tong_qr)
+        rr = ty_le_bl / ty_le_qr.replace(0, float("nan"))
+        return pd.DataFrame({
+            "so_luot_tv_bat_loi": tv_bl,
+            "so_luot_tv_quang_rao": tv_qr,
+            "tong_luot_bat_loi": tong_bl,
+            "tong_luot_quang_rao": tong_qr,
+            "ty_le_bat_loi": round(ty_le_bl, 2),
+            "ty_le_quang_rao": round(ty_le_qr, 2),
+            "rr": round(rr, 2)
+            }, index=rong.index,).reset_index()
+    
+    def _bang_dieu_kien_hoac_trang_thai(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        if all(x in [self.mua, self.tam_nhin, self.gio] for x in theo):
+            df_xu_ly = self._danh_dau_vuot_nguong(df)
+            theo = ["vuot_nguong"]
+        else:
+            df_xu_ly = df.copy()
+        bang = df_xu_ly.assign(co_tv=self._danh_dau_thuong_vong(df_xu_ly))
+        nhom = bang.groupby(theo, dropna=False)["co_tv"]
+        kq = nhom.size().reset_index(name="tong_so_luot")
+        kq["so_luot_co_thuong_vong"] = nhom.sum().to_numpy()
+        kq["ty_le_thuong_vong"] = self._tinh_ty_le(kq['so_luot_co_thuong_vong'], kq["tong_so_luot"])
+        return kq 
+        
+        
+
+    def _bang_phuong_tien(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         pass
+    
+    def _chon_mau_bang(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        theo_set = set(theo)
+        co_trang_thai = bool(theo_set & set(self.trang_thai))
+        co_dieu_kien = bool(theo_set & set(self.dieu_kien_tt))
+        co_phuong_tien = bool(theo_set & set(self.phuong_tien))
+
+        if co_trang_thai and co_phuong_tien:
+            return self._bang_phuong_tien_va_trang_thai
+        elif co_trang_thai or co_dieu_kien:
+            return self._bang_dieu_kien_hoac_trang_thai
+        elif co_phuong_tien:
+            return self._bang_phuong_tien
+        else:
+            return self._bang_dieu_kien_hoac_trang_thai
+
+
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    return BoTongHop()._tong_hop(df, theo)
 
 if __name__ == "__main__":
     # Tao 2 bang nho gia lap de kiem tra logic gop
