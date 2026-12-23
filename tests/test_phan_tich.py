@@ -3,30 +3,59 @@ import pytest
 import pandas as pd
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from nyc_crash_weather.lop_co_so import DuLieuRongError, ThieuCotError, CotToanGiaTriThieuError
-from nyc_crash_weather.phan_tich import tra_loi_cau_hoi
-from nyc_crash_weather.cau_hinh import CauHinhDuAn
+from nyc_crash_weather.lop_co_so import ThieuCotError, CotToanGiaTriThieuError
+from nyc_crash_weather.phan_tich import tra_loi_cau_hoi, tong_hop
+from nyc_crash_weather.cau_hinh import CauHinhDuAn, THU_MUC_GOC
 
-DUONG_DAN_THOI_TIET = Path("tests/du_lieu_mau/LCD_USW00094728_2022_mau.csv")
-DUONG_DAN_TAI_NAN = Path("tests/du_lieu_mau/Motor_Vehicle_Collisions_-_Crashes_mau.csv")
-DUONG_DAN_GOP = None
+DUONG_DAN_GOP = Path("tests/du_lieu_mau/gop_mau.csv")
 
-def test_phan_tich_bang_toan_gia_tri_thieu() -> None:
-    df_thieu_cot =  pd.DataFrame({
-        "CRASH DATE": ["2022-01-01", "2022-01-02", "2022-01-03"],
-        "CRASH TIME": ["8:30", "17:05", "23:40"],
-        "NUMBER OF PERSONS INJURED": [0, 2, 1],
-        "NUMBER OF PERSONS KILLED": [None, None, None],
-        "VEHICLE TYPE CODE 1": ["Sedan", "Taxi", "Bike"],
-        "VEHICLE TYPE CODE 2": ["Sedan", "SUV", "Bus"],
-        "VEHICLE TYPE CODE 3": ["SUV", "Taxi", "SUV"],
-        "VEHICLE TYPE CODE 4": ["SUV", "SUV", "Truck"],
-        "VEHICLE TYPE CODE 5": ["Van", None, None],
-        "HourlyPrecipitation": [0.0, 1.2, 0.0],
-        "HourlyVisibility": [16.093, 4.8, 16.093],
-        "HourlyWindSpeed": [10.0, 25.0, 8.0],
-        "HourlyPresentWeatherType": ["khong hien tuong", "co hien tuong", "khong hien tuong"],
-        "WeatherStatus": ["bat loi", "bat loi", "quang rao"]
-        })
+def test_phan_tich_cot_toan_gia_tri_thieu() -> None:
+    """Test ca bien cot toan gia tri thieu cua phan tich."""
+    cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
+    df = pd.read_csv(DUONG_DAN_GOP)
+    df_cot_thieu = df.copy()
+    df_cot_thieu[cau_hinh.danh_sach_cot["cot_gop"]["so_nguoi_bi_thuong"]] = pd.NA
     with pytest.raises(CotToanGiaTriThieuError):
-        tra_loi_cau_hoi(df_thieu_cot)
+        tra_loi_cau_hoi(df_cot_thieu)
+
+def test_phan_tich_bang_thuong() -> None:
+    """Test ca thuong cua phan tich."""
+    df = pd.read_csv(DUONG_DAN_GOP)
+    goc = df.copy()
+    kq = tra_loi_cau_hoi(df)
+
+    assert df.equals(goc)
+    assert set(kq.keys()) == {
+        "ty_le_thuong_vong_bat_loi",
+        "ty_le_thuong_vong_quang_rao",
+        "chenh_lech_ty_le",
+        "nhom_phuong_tien_cao_nhat",
+        "chenh_lech_giua_bat_loi_va_quang_rao_cao_nhat",
+    }
+    assert isinstance(kq["ty_le_thuong_vong_bat_loi"], float)
+    assert isinstance(kq["ty_le_thuong_vong_quang_rao"], float)
+    assert isinstance(kq["chenh_lech_ty_le"], float)
+    assert isinstance(kq["nhom_phuong_tien_cao_nhat"], str)
+    assert isinstance(kq["chenh_lech_giua_bat_loi_va_quang_rao_cao_nhat"], float)
+
+def test_tong_hop_bang_thieu_cot() -> None:
+    """Test ca bien bang thieu cot cua tong hop."""
+    cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
+    cot = cau_hinh.danh_sach_cot["cot_gop"]
+    df = pd.read_csv(DUONG_DAN_GOP)
+    df_thieu_cot = df.drop(columns=cot["trang_thai_thoi_tiet"])
+    with pytest.raises(ThieuCotError):
+        tong_hop(df_thieu_cot, [cot["trang_thai_thoi_tiet"]])
+
+def test_tong_hop_bang_thuong() -> None:
+    """Test ca thuong cua tong hop."""
+    cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
+    trang_thai = cau_hinh.danh_sach_cot["cot_gop"]["trang_thai_thoi_tiet"]
+    df = pd.read_csv(DUONG_DAN_GOP)
+    goc = df.copy()
+    kq = tong_hop(df, [trang_thai])
+
+    assert isinstance(kq, pd.DataFrame)
+    assert not kq.empty
+    assert df.equals(goc)
+    assert {"so_vu_co_thuong_vong", "tong_so_vu", "ty_le_co_thuong_vong"}.issubset(kq.columns)

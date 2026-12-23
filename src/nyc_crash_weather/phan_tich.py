@@ -79,7 +79,7 @@ class PhanTichThuongVong(BoPhanTich):
         ty_le_quang_rao = self._ty_le_nhom(df, self.nguong["nhan_quang_rao"])
         return {"ty_le_thuong_vong_bat_loi": ty_le_bat_loi,
                 "ty_le_thuong_vong_quang_rao": ty_le_quang_rao,
-                "chenh_lech_ty_le": ty_le_bat_loi - ty_le_quang_rao}
+                "chenh_lech_ty_le": round(ty_le_bat_loi - ty_le_quang_rao, 2)}
 
 class PhanTichPhuongTien(BoPhanTich):
     """Lop con phan tich cho ve hai: nhom phuong tien co ty trong gay thuong vong cao nhat trong thoi tiet bat loi."""
@@ -129,11 +129,10 @@ class PhanTichPhuongTien(BoPhanTich):
         dem_quang_rao = dem_quang_rao.reindex(tong_quang_rao.index, fill_value=0)
         ty_le_bat_loi = (dem_bat_loi / tong_bat_loi) * 100
         ty_le_quang_rao = (dem_quang_rao / tong_quang_rao) * 100
-        rr = ty_le_bat_loi / ty_le_quang_rao
-        rr = rr.replace("inf", "nan").dropna()
-        nhom_lon_nhat, rr_lon_nhat = max(rr.items(), key=self._lay_gia_tri)
+        chenh = ty_le_bat_loi - ty_le_quang_rao
+        nhom_lon_nhat, chenh_lech_lon_nhat = max(chenh.items(), key=self._lay_gia_tri)
         return {"nhom_phuong_tien_cao_nhat": nhom_lon_nhat,
-                "ty_so_giua_bat_loi_va_quang_rao_cao_nhat": rr_lon_nhat}
+                "chenh_lech_giua_bat_loi_va_quang_rao_cao_nhat": round(chenh_lech_lon_nhat, 2)}
 
 class BoTraLoi:
     """Chay cac bo phan tich va gop ket qua ve mot dict."""

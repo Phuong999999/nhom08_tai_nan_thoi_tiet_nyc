@@ -12,7 +12,7 @@ RAW_THOI_TIET = THU_MUC_GOC / cau_hinh.duong_dan['raw']['thoi_tiet']
 GOP = THU_MUC_GOC / cau_hinh.duong_dan['processed']['du_lieu_gop']
 DU_LIEU_MAU = {"tai_nan_mau.csv": RAW_TAI_NAN,
                "thoi_tiet_mau.csv": RAW_THOI_TIET,
-               "gop_mau": GOP}    #dictionary chua {ten file du lieu mau: raw_data}
+               "gop_mau.csv": GOP}    #dictionary chua {ten file du lieu mau: raw_data}
 
 seed = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml").seed #lay tu cau_hinh.py
 random.seed(seed) 

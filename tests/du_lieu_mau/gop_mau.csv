@@ -1,0 +1,51 @@
+CRASH DATE,CRASH TIME,NUMBER OF PERSONS INJURED,NUMBER OF PERSONS KILLED,VEHICLE TYPE CODE 1,VEHICLE TYPE CODE 2,VEHICLE TYPE CODE 3,VEHICLE TYPE CODE 4,VEHICLE TYPE CODE 5,HourlyPrecipitation,HourlyVisibility,HourlyWindSpeed,HourlyPresentWeatherType,WeatherStatus
+29/03/2022,14:00,0,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,4.6,khong hien tuong,quang rao
+16/06/2022,12:00,0,0,xe con ca nhan,xe con ca nhan,xe con ca nhan,,,0.0,16.093,0.0,khong hien tuong,quang rao
+02/04/2022,01:00,0,0,xe buyt,xe con ca nhan,,,,0.0,16.093,2.1,khong hien tuong,quang rao
+03/01/2022,06:00,0,0,xe con ca nhan,,,,,0.0,16.093,6.7,khong hien tuong,quang rao
+13/01/2022,10:00,1,0,xe con ca nhan,,,,,0.0,14.484,0.0,khong hien tuong,quang rao
+06/04/2022,08:00,1,0,xe con ca nhan,xe con ca nhan,,,,1.0,6.437,7.2,co hien tuong,bat loi
+09/04/2022,23:00,2,0,xe con ca nhan,con lai,,,,0.0,16.093,0.0,khong hien tuong,quang rao
+14/04/2022,00:00,0,0,xe con ca nhan,,,,,0.0,14.484,1.5,khong hien tuong,quang rao
+13/04/2022,14:00,0,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,2.1,khong hien tuong,quang rao
+02/02/2022,04:00,0,0,con lai,,,,,0.0,16.093,2.6,khong hien tuong,quang rao
+10/07/2022,12:00,2,0,con lai,,,,,0.0,16.093,2.1,khong hien tuong,quang rao
+10/02/2022,15:00,1,0,xe con ca nhan,xe hai banh,,,,0.0,16.093,5.1,khong hien tuong,quang rao
+12/02/2022,16:00,0,0,con lai,xe con ca nhan,,,,0.0,16.093,3.6,khong hien tuong,quang rao
+13/02/2022,09:00,0,0,con lai,,,,,0.0,2.012,3.6,co hien tuong,bat loi
+25/02/2022,09:00,0,0,xe con ca nhan,con lai,,,,3.5,2.414,5.7,co hien tuong,bat loi
+27/04/2022,16:00,0,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,2.6,khong hien tuong,quang rao
+29/04/2022,13:00,1,0,xe con ca nhan,con lai,,,,0.0,16.093,,khong hien tuong,khong ro
+28/04/2022,07:00,0,0,xe con ca nhan,,,,,0.0,16.093,3.6,khong hien tuong,quang rao
+01/05/2022,21:00,1,0,con lai,xe con ca nhan,,,,0.0,16.093,2.1,co hien tuong,bat loi
+10/03/2022,15:00,0,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,0.0,khong hien tuong,quang rao
+14/03/2022,15:00,1,0,con lai,,,,,0.0,16.093,4.6,khong hien tuong,quang rao
+19/03/2022,19:00,1,0,con lai,,,,,0.0,16.093,0.0,khong hien tuong,quang rao
+21/03/2022,07:00,0,0,con lai,,,,,0.0,16.093,4.1,khong hien tuong,quang rao
+08/05/2022,09:00,0,0,xe con ca nhan,,,,,0.0,16.093,6.2,khong hien tuong,quang rao
+22/03/2022,03:00,0,0,xe con ca nhan,xe tai dau keo,,,,0.0,16.093,3.6,khong hien tuong,quang rao
+18/05/2022,22:00,0,0,con lai,xe tai dau keo,,,,0.0,16.093,1.5,khong hien tuong,quang rao
+15/05/2022,16:00,1,0,xe con ca nhan,con lai,,,,0.0,16.093,,khong hien tuong,khong ro
+17/05/2022,02:00,0,0,xe con ca nhan,xe ban tai van,,,,0.0,16.093,4.1,khong hien tuong,quang rao
+27/07/2022,17:00,0,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,0.0,khong hien tuong,quang rao
+29/07/2022,23:00,1,0,xe con ca nhan,xe ban tai van,,,,0.0,16.093,1.5,khong hien tuong,quang rao
+02/06/2022,16:00,0,0,con lai,xe con ca nhan,,,,6.3,3.219,1.5,co hien tuong,bat loi
+06/06/2022,17:00,2,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,2.6,khong hien tuong,quang rao
+04/08/2022,14:00,0,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,2.1,khong hien tuong,quang rao
+08/06/2022,05:00,0,0,con lai,,,,,0.0,11.265,3.6,khong hien tuong,quang rao
+09/06/2022,15:00,2,0,xe con ca nhan,con lai,,,,0.0,16.093,3.6,khong hien tuong,quang rao
+11/06/2022,11:00,0,0,xe con ca nhan,,,,,0.0,16.093,0.0,khong hien tuong,quang rao
+14/06/2022,21:00,0,0,xe con ca nhan,xe con ca nhan,con lai,,,0.0,16.093,1.5,khong hien tuong,quang rao
+15/06/2022,03:00,2,0,con lai,,,,,0.0,16.093,0.0,khong hien tuong,quang rao
+25/08/2022,23:00,1,0,xe con ca nhan,,,,,0.0,16.093,2.1,khong hien tuong,quang rao
+04/09/2022,20:00,2,0,xe con ca nhan,xe con ca nhan,xe con ca nhan,,,0.0,16.093,0.0,khong hien tuong,quang rao
+09/09/2022,22:00,0,0,xe con ca nhan,,,,,0.0,16.093,1.5,khong hien tuong,quang rao
+22/09/2022,07:00,5,0,xe con ca nhan,con lai,,,,0.0,4.023,3.6,co hien tuong,bat loi
+29/09/2022,17:00,0,0,xe ban tai van,con lai,,,,0.0,16.093,2.6,khong hien tuong,quang rao
+31/10/2022,02:00,1,0,xe con ca nhan,xe con ca nhan,xe con ca nhan,,,0.0,16.093,0.0,khong hien tuong,quang rao
+29/10/2022,22:00,0,0,xe con ca nhan,xe con ca nhan,,,,0.0,16.093,0.0,khong hien tuong,quang rao
+04/11/2022,13:00,0,0,con lai,xe con ca nhan,,,,0.0,16.093,2.6,khong hien tuong,quang rao
+16/11/2022,17:00,0,0,con lai,xe con ca nhan,,,,0.0,16.093,4.1,khong hien tuong,quang rao
+22/11/2022,17:00,0,0,con lai,con lai,,,,0.0,16.093,2.6,khong hien tuong,quang rao
+23/12/2022,04:00,1,0,con lai,con lai,,,,33.5,0.402,3.6,co hien tuong,bat loi
+22/12/2022,20:00,3,0,xe con ca nhan,con lai,,,,0.3,9.656,6.2,co hien tuong,bat loi
