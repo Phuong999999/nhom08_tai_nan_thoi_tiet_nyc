@@ -4,7 +4,7 @@ import pandas as pd
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from nyc_crash_weather.lop_co_so import DuLieuRongError, ThieuCotError, CotToanGiaTriThieuError
-from nyc_crash_weather.phan_tich import phan_tich
+from nyc_crash_weather.phan_tich import tra_loi_cau_hoi
 from nyc_crash_weather.cau_hinh import CauHinhDuAn
 
 DUONG_DAN_THOI_TIET = Path("tests/du_lieu_mau/LCD_USW00094728_2022_mau.csv")
@@ -26,6 +26,7 @@ def test_phan_tich_bang_toan_gia_tri_thieu() -> None:
         "HourlyVisibility": [16.093, 4.8, 16.093],
         "HourlyWindSpeed": [10.0, 25.0, 8.0],
         "HourlyPresentWeatherType": ["khong hien tuong", "co hien tuong", "khong hien tuong"],
+        "WeatherStatus": ["bat loi", "bat loi", "quang rao"]
         })
     with pytest.raises(CotToanGiaTriThieuError):
-        phan_tich(df_thieu_cot)
+        tra_loi_cau_hoi(df_thieu_cot)
