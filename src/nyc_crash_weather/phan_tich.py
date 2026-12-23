@@ -149,7 +149,7 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     return BoTraLoi([PhanTichThuongVong(), PhanTichPhuongTien()]).tra_loi(df)
 
 class BoTongHop():
-    """Tong hop du lieu."""
+    """Tong hop du lieu theo cot chi dinh."""
 
     def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
         if cau_hinh is None:
@@ -171,20 +171,23 @@ class BoTongHop():
         self.nguong_gio = self.nguong["toc_do_gio"]["gio_nhe_toi_da"]
         self.nhan_ht = self.nguong["hien_tuong_thoi_tiet"]
         self.nhan_tt = self.nguong["trang_thai_thoi_tiet"]
-                          
 
     def _kiem_tra_dau_vao(self, df: pd.DataFrame, theo: list[str]) -> None:
+        """Kiem tra bang du lieu va danh sach cot dau vao."""
         BoKiemTraDauVao(theo, self.cot["loai_xe_khong_bat_buoc"]).kiem_tra_dau_vao(df)
 
     def _danh_dau_thuong_vong(self, df: pd.DataFrame) -> pd.Series:
+        """Tra ve Series chua True khi co thuong vong, False khi khong co thuong vong."""
         return (df[self.cot["so_nguoi_bi_thuong"]] > 0) | (df[self.cot["so_nguoi_tu_vong"]] > 0)
 
     @staticmethod
     def _tinh_ty_le(tu: pd.Series, mau: pd.Series) -> pd.Series:
+        """Tinh ty le voi tu va mau la 2 Series."""
         mau = mau.replace(0, float("nan"))
         return ((tu / mau) * 100).round(2)
 
     def _xu_ly_phuong_tien(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Chuyen cac cot phuong tien thanh 1 cot duy nhat de dem so luot phuong tien."""
         cot_pt_chon = [c for c in theo if c in df.columns and c in self.phuong_tien]
         cot_pt_bo = [c for c in self.phuong_tien if c in df.columns and c not in cot_pt_chon]
         df_bo = df.drop(columns = cot_pt_bo)
@@ -198,6 +201,7 @@ class BoTongHop():
         return df_dai
 
     def _danh_dau_vuot_nguong(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tra ve Series chua dieu kien thoi tiet cua moi dong voi thu tu uu tien: Mua > Tam nhin > Gio > Hien tuong dac biet."""
         vuot_mua = (df[self.mua] >= self.nguong_mua).fillna(False)
         vuot_tam_nhin = (df[self.tam_nhin] <= self.nguong_tam_nhin).fillna(False)
         vuot_gio = (df[self.gio] >= self.nguong_gio).fillna(False)
@@ -211,7 +215,8 @@ class BoTongHop():
         kq.loc[vuot_mua, "dieu_kien_thoi_tiet"] = "Mưa vừa trở lên"
         return kq
     
-    def _bang_dieu_kien_hoac_trang_thai(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    def _bang_mac_dinh(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tong hop bang mac dinh neu theo khong phai cot phuong tien, gom so vu co thuong vong, tong so vu va ty le co thuong vong."""
         if all(x in [self.mua, self.tam_nhin, self.gio, self.hien_tuong] for x in theo):
             df_xu_ly = self._danh_dau_vuot_nguong(df)
             theo = ["dieu_kien_thoi_tiet"]
@@ -219,12 +224,13 @@ class BoTongHop():
             df_xu_ly = df.copy()
         bang = df_xu_ly.assign(co_tv=self._danh_dau_thuong_vong(df_xu_ly))
         nhom = bang.groupby(theo, dropna=False)["co_tv"]
-        kq = nhom.sum().reset_index(name="so_luot_co_thuong_vong")
-        kq["tong_so_luot"] = nhom.size().to_numpy()
-        kq["ty_le_thuong_vong"] = self._tinh_ty_le(kq['so_luot_co_thuong_vong'], kq["tong_so_luot"])
-        return kq.sort_values("ty_le_thuong_vong", ascending=False).reset_index(drop=True)
+        kq = nhom.sum().reset_index(name="so_vu_co_thuong_vong")
+        kq["tong_so_vu"] = nhom.size().to_numpy()
+        kq["ty_le_co_thuong_vong"] = self._tinh_ty_le(kq['so_vu_co_thuong_vong'], kq["tong_so_vu"])
+        return kq.sort_values("ty_le_co_thuong_vong", ascending=False).reset_index(indexdrop=True)
 
-    def _bang_phuong_tien_va_trang_thai(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    def _bang_phuong_tien_theo_trang_thai(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tong hop bang so luot, ty le, ty so nhom phuong tien theo trang thai thoi tiet quang rao va bat loi."""
         cot_nhom = "nhom_phuong_tien"
         df_dai = self._xu_ly_phuong_tien(df, theo)
         bang = df_dai.assign(co_tv=self._danh_dau_thuong_vong(df_dai))
@@ -249,10 +255,11 @@ class BoTongHop():
             "tong_luot_quang_rao": tong_qr,
             "ty_le_bat_loi": round(ty_le_bl, 2),
             "ty_le_quang_rao": round(ty_le_qr, 2),
-            "ty_so_giua_bat_loi_va_quang_rao": round(rr, 4)
+            "chenh_lech": round(ty_le_bl - ty_le_qr, 4)
             }, index=rong.index,).reset_index()
     
     def _bang_co_cau_phuong_tien(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Tong hop bang co cau nhom phuong tien tham gia tai nan co thuong vong trong thoi tiet bat loi."""
         cot_nhom = "nhom_phuong_tien"
         df_dai = self._xu_ly_phuong_tien(df, theo)
         bang = df_dai.assign(co_tv=self._danh_dau_thuong_vong(df_dai))
@@ -271,21 +278,22 @@ class BoTongHop():
         return kq.sort_values("ty_trong", ascending=False).reset_index(drop=True)
 
     def _chon_mau_bang(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+        """Dua vao theo chon ham tong hop bang."""
+        self._kiem_tra_dau_vao(df, theo)
         theo_set = set(theo)
         dieu_kien = [self.mua, self.tam_nhin, self.gio, self.hien_tuong]
         co_trang_thai = bool(theo_set & set([self.trang_thai]))
         co_dieu_kien = bool(theo_set & set(dieu_kien))
         co_phuong_tien = bool(theo_set & set(self.phuong_tien))
         if co_trang_thai and co_phuong_tien:
-            return self._bang_phuong_tien_va_trang_thai(df, theo)
-        elif co_trang_thai or co_dieu_kien:
-            return self._bang_dieu_kien_hoac_trang_thai(df, theo)
+            return self._bang_phuong_tien_theo_trang_thai(df, theo)
         elif co_phuong_tien:
             return self._bang_co_cau_phuong_tien(df, theo)
         else:
-            return self._bang_dieu_kien_hoac_trang_thai(df, theo)
+            return self._bang_mac_dinh(df, theo)
 
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop so lieu theo cac cot duoc chi dinh."""
     return BoTongHop()._chon_mau_bang(df, theo)
 
 if __name__ == "__main__":

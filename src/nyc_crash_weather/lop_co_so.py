@@ -91,6 +91,8 @@ class BoPhanTich(ABC):
     def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
         if cau_hinh is None:
             self.cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC/"cau_hinh.yaml")
+        else:
+            self.cau_hinh = cau_hinh
 
     @property
     @abstractmethod
