@@ -227,7 +227,7 @@ class BoTongHop():
         kq = nhom.sum().reset_index(name="so_vu_co_thuong_vong")
         kq["tong_so_vu"] = nhom.size().to_numpy()
         kq["ty_le_co_thuong_vong"] = self._tinh_ty_le(kq['so_vu_co_thuong_vong'], kq["tong_so_vu"])
-        return kq.sort_values("ty_le_co_thuong_vong", ascending=False).reset_index(indexdrop=True)
+        return kq.sort_values("ty_le_co_thuong_vong", ascending=False).reset_index(drop=True)
 
     def _bang_phuong_tien_theo_trang_thai(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         """Tong hop bang so luot, ty le, ty so nhom phuong tien theo trang thai thoi tiet quang rao va bat loi."""
@@ -255,8 +255,8 @@ class BoTongHop():
             "tong_luot_quang_rao": tong_qr,
             "ty_le_bat_loi": round(ty_le_bl, 2),
             "ty_le_quang_rao": round(ty_le_qr, 2),
-            "chenh_lech": round(ty_le_bl - ty_le_qr, 4)
-            }, index=rong.index,).reset_index()
+            "chenh_lech_giua_bat_loi_va_quang_rao": round(ty_le_bl - ty_le_qr, 4)
+            }, index=rong.index).sort_values("chenh_lech_giua_bat_loi_va_quang_rao", ascending=False).reset_index()
     
     def _bang_co_cau_phuong_tien(self, df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         """Tong hop bang co cau nhom phuong tien tham gia tai nan co thuong vong trong thoi tiet bat loi."""
