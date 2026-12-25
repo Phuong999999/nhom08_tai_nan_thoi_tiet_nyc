@@ -12,6 +12,27 @@ Trong năm 2022 tại Thành phố New York, tỷ lệ vụ va chạm giao thôn
 ## Danh sach lop
 
 ## Quyet dinh lam sach du lieu
+- Dữ liệu tai nạn giao thông: 'Motor_Vehicle_Collisions_-_Crashes.csv'
+  - "CRASH DATE": Chuyển về định dạng dd/mm/yyyy
+  - "CRASH TIME": Làm tròn thành giờ chẵn HH:00 (VD: 16:05 -> 16:00)
+  - "NUMBER OF PERSONS INJURED", "NUMBER OF PERSONS KILLED": Chuyển về kiểu 'int', các giá trị không hợp lệ trở thành NA
+  - "VEHICLE TYPE CODE 1", "VEHICLE TYPE CODE 2", "VEHICLE TYPE CODE 3", "VEHICLE TYPE CODE 4", "VEHICLE TYPE CODE 5": Xóa khoảng trắng thừa, chuyển thành chữ thường
+  - Nhóm chuẩn hóa cho "VEHICLE TYPE CODE":
+    - xe con ca nhan: ("SEDAN", "4 DR SEDAN", "PASSENGER VEHICLE", "STATION WAGON/SPORT UTILITY VEHICLE", "SPORT UTILITY / STATION WAGON")
+    - xe dich vu: ("TAXI", "LIVERY VEHICLE")
+    - xe ban tai van: ("PICK-UP TRUCK, VAN")
+    - xe tai dau keo: ("BOX TRUCK", "TRACTOR TRUCK DIESEL", "LARGE COM VEH6 OR MORE TIRES", "SMALL COM VEH4 TIRES")
+    - xe buyt: ("BUS")
+    - xe hai banh: ("BIKE")
+    - con lai: ("UNKNOWN", "OTHER")
+
+- Dữ liệu thời tiết: 'LCD_USW00094728_2022.csv'
+  - DATE: Tách thành 2 cột riêng "DATE": Chuyển về định dạng dd/mm/yyyy, "TIME": Làm tròn thành giờ chẵn HH:00 (VD: 16:05 -> 16:00)
+  - HourlyPrecipitation: Ép thành kiểu 'float'. Chuyển đổi các giá trị 'T' (Trace) -> 0.0, giá trị < 0 -> NA
+  - HourlyVisibility: Ép thành kiểu 'float'. Bỏ kí tự 'V' phía sau số, giá trị < 0 -> NA
+  - HourlyWindSpeed: Ép thành kiểu 'float'. Chuyển đổi các giá trị giá trị < 0 -> NA
+  - HourlyPresentWeatherType: Các ô có nan -> "khong hien tuong", các ô có hiện tượng -> "co hien tuong"
+
 
 ## Ket qua chinh
 Tỷ lệ thương vong trong trạng thái thời tiết bất lợi: 37.7%
