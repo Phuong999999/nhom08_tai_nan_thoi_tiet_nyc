@@ -2,7 +2,7 @@ import yaml
 from pathlib import Path 
 
 THU_MUC_GOC = Path(__file__).resolve().parents[2]
-KHOA_BAT_BUOC = ('duong_dan', 'nguong', 'danh_sach_cot', 'quy_tac_chuan_hoa', 'seed', 'loc_du_lieu', 'bieu_do')
+KHOA_BAT_BUOC = ('duong_dan', 'nguong', 'danh_sach_cot', 'quy_tac_chuan_hoa', 'seed', 'loc_du_lieu', 'bieu_do', 'bang')
 KHOA_DUONG_DAN = {'raw': ('tai_nan', 'thoi_tiet'),
                   'external': (),
                   'interim': ('tai_nan_sach', 'thoi_tiet_sach'),
@@ -22,7 +22,7 @@ def doc_yaml(duong_dan:Path) -> dict:
 
 class CauHinhDuAn:
     """Doc va kiem tra du lieu cua cau_hinh.yaml"""
-    def __init__(self, duong_dan, nguong, danh_sach_cot, quy_tac_chuan_hoa, seed, loc_du_lieu, bieu_do):
+    def __init__(self, duong_dan, nguong, danh_sach_cot, quy_tac_chuan_hoa, seed, loc_du_lieu, bieu_do, bang):
         self.duong_dan = duong_dan
         self.danh_sach_cot = danh_sach_cot
         self.quy_tac_chuan_hoa = quy_tac_chuan_hoa
@@ -30,6 +30,7 @@ class CauHinhDuAn:
         self.seed = seed
         self.loc_du_lieu = loc_du_lieu
         self.bieu_do = bieu_do
+        self.bang = bang
 
     @staticmethod
     def kiem_tra_duong_dan(duong_dan: dict) -> None:
@@ -86,3 +87,4 @@ if __name__ == "__main__":
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
     print("Doc va kiem tra cau hinh thanh cong!")
     print(cau_hinh)
+    print(cau_hinh.bang)
