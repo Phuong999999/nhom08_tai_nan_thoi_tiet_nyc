@@ -42,8 +42,8 @@ Tên cột                    | Kiểu dữ liệu | Đơn vị   | Miền giá 
 
 Quy tắc làm sạch:
   - DATE: Tách thành 2 cột riêng "DATE": Chuyển về định dạng dd/mm/yyyy, "TIME": Làm tròn thành giờ chẵn HH:00 (VD: 16:05 -> 16:00)
-  - HourlyPrecipitation: Ép thành kiểu 'float'. Chuyển đổi các giá trị 'T' (Trace) -> 0.0, dưới ngưỡng -> 0.0, giá trị < 0 -> NA
-  - HourlyVisibility: Ép thành kiểu 'float'. Bỏ kí tự 'V' phía sau số, dưới ngưỡng -> 0.0, giá trị < 0 -> NA
-  - HourlyWindSpeed: Ép thành kiểu 'float'. Chuyển đổi các giá trị dưới ngưỡng -> 0.0, giá trị < 0 -> NA
+  - HourlyPrecipitation: Ép thành kiểu 'float'. Chuyển đổi các giá trị 'T' (Trace) -> 0.0, giá trị < 0 -> NA
+  - HourlyVisibility: Ép thành kiểu 'float'. Bỏ kí tự 'V' phía sau số, giá trị < 0 -> NA
+  - HourlyWindSpeed: Ép thành kiểu 'float'. Chuyển đổi các giá trị giá trị < 0 -> NA
   - HourlyPresentWeatherType: Các ô có nan -> "khong hien tuong", các ô có hiện tượng -> "co hien tuong"
   
