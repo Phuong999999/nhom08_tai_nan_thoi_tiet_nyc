@@ -87,4 +87,3 @@ if __name__ == "__main__":
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
     print("Doc va kiem tra cau hinh thanh cong!")
     print(cau_hinh)
-    print(cau_hinh.bang)
