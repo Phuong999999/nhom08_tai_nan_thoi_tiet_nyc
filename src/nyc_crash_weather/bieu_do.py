@@ -50,20 +50,20 @@ class TrinhVeBieuDo:
     def _ve_ty_le_thuong_vong_theo_trang_thai_tt(self, df: pd.DataFrame) -> Figure:
         """Ve bieu do ty le tai nan co thuong vong theo bat loi va quang rao, tra ve fig."""
         bang = tong_hop(df, [self.trang_thai])
-        bang_s = bang[bang[self.trang_thai] != self.nhan["nhan_khong_ro"]]
+        bang_s = bang[bang["trang_thai_thoi_tiet"] != self.nhan["nhan_khong_ro"]]
         ten_thoi_tiet = {
             self.nhan["nhan_bat_loi"]: "Bất lợi",
             self.nhan["nhan_quang_rao"]: "Quang ráo",
         }
         truc_y = [
-            ten_thoi_tiet.get(str(ten), str(ten).capitalize()) for ten in bang_s[self.trang_thai]
+            ten_thoi_tiet.get(str(ten), str(ten).capitalize()) for ten in bang_s["trang_thai_thoi_tiet"]
         ]
         fig, ax = self._tao_khung(
             (7, 5),
             "Biểu đồ tỷ lệ tai nạn có thương vong trong thời tiết bất lợi và thời tiết quang ráo (theo vụ)",
         )
         bars = ax.barh(
-            range(len(bang_s)), bang_s["ty_le_co_thuong_vong"], height=0.3, color=self.mau_mac_dinh
+            truc_y, bang_s["ty_le_co_thuong_vong"], height=0.3, color=self.mau_mac_dinh
         )
         ax.set_ylim(-0.45, 1.3)
         ax.set_xlim(0, 52)
@@ -71,8 +71,6 @@ class TrinhVeBieuDo:
         ax.tick_params(axis="y", length=0)
         ax.grid(axis="x", linestyle="--", alpha=0.6)
         ax.set_xlabel("Tỉ lệ vụ tai nạn có thương vong (%)")
-        ax.set_yticks(range(len(bang_s)))
-        ax.set_yticklabels(truc_y)
         ax.bar_label(bars, fmt="%.2f%%", padding=5)
         ax.set_axisbelow(True)
         return fig
@@ -109,7 +107,7 @@ class TrinhVeBieuDo:
         ax.grid(axis="x", linestyle="--", alpha=0.6)
         ax.set_axisbelow(True)
         ax.bar_label(bar, fmt="%.2f%%", padding=20)
-        qr = (bang.loc[bang["dieu_kien_thoi_tiet"] == "Quang ráo", "ty_le_co_thuong_vong"]).iloc[0]
+        qr = (bang.loc[bang["dieu_kien_thoi_tiet"] == "quang rao", "ty_le_co_thuong_vong"]).iloc[0]
         ax.axvline(qr, color=self.mau_duong, linestyle="--", label="Quang ráo")
         x_moc = qr
         ax.text(
@@ -196,13 +194,11 @@ class TrinhVeBieuDo:
             "Biểu đồ cơ cấu nhóm phương tiện gây tai nạn có thương vong trong thời tiết bất lợi (theo lượt)",
         )
         bars_tt = ax.barh(
-            bang_ty_trong["nhom_phuong_tien"], bang_ty_trong["ty_trong"], color=self.mau_phu
+            truc_y, bang_ty_trong["ty_trong"], color=self.mau_phu
         )
         bars_tt[-1].set_facecolor(self.mau_chinh)
         ax.bar_label(bars_tt, fmt="%.2f%%", padding=4)
         ax.set_xlim(0, dung_dau + 10)
-        ax.set_yticks(range(len(bang_ty_trong)))
-        ax.set_yticklabels(truc_y)
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.set_xlabel("Tỷ trọng các nhóm phương tiện (%)")
         ax.grid(axis="x", linestyle="--", alpha=0.6)
