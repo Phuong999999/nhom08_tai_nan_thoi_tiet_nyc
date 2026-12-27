@@ -129,7 +129,7 @@ def xu_ly_bieu_do(cau_hinh: CauHinhDuAn, log: logging.Logger) -> dict:
     _bat_dau_giai_doan(log, "bieu-do")
     df_gop = nap_du_lieu(cau_hinh.duong_dan["processed"]["du_lieu_gop"])
     duong_dan_bieu_do = ve_bieu_do(df_gop,cau_hinh.duong_dan["ket_qua"]["hinh"])
-    duong_dan_bieu_do_str = [str(d) for d in duong_dan_bieu_do]
+    duong_dan_bieu_do_str = [d.as_posix() for d in duong_dan_bieu_do]
     duong_dan_bang = []
     bang=cau_hinh.bang
     for h in bang:
@@ -157,7 +157,7 @@ def tao_noi_dung_tom_tat(cau_hinh: CauHinhDuAn, log: logging.Logger) -> dict:
     for d2 in d1:
         tom_tat.update(d2)
     tom_tat["seed"] = cau_hinh.seed
-    tom_tat["phien_ban_python"] = "3.11.9" #sua lai sau
+    tom_tat["phien_ban_python"] = "3.13.5"
     tom_tat["thoi_gian_chay_giay"] = round(thoi_gian,1)
     return tom_tat
 
