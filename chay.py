@@ -150,7 +150,7 @@ def tao_noi_dung_tom_tat(cau_hinh: CauHinhDuAn, log: logging.Logger) -> dict:
     tom_tat={}
     tom_tat["nhom"] = "08"
     tom_tat["thanh_vien"] = ["25280121", "25280123", "25280023"]
-    tom_tat["cau_hoi"] = "Trong nam 2022, tai Thanh pho New York, vao cac khoang thoi gian co dieu kien thoi tiet bat loi, ty le vu va cham giao thong gay thuong vong thay doi nhu the nao so voi dieu kien troi quang rao và nhom phuong tien nào chiem ty trong gay ra tai nan cao nhat trong dieu kien thoi tiet bat loi?"
+    tom_tat["cau_hoi"] = "Trong nam 2022 tai Thanh pho New York, ty le vu va cham giao thong gay thuong vong trong dieu kien thoi tiet bat loi thay doi the nao so voi khi troi quang rao, va o nhom phuong tien nao ty le nay chenh lech nhieu nhat giua hai trang thai thoi tiet?"
     bat_dau = time.perf_counter()
     d1 = xu_ly_tat_ca(cau_hinh,log)
     thoi_gian = time.perf_counter() - bat_dau
