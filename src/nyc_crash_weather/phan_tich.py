@@ -325,27 +325,3 @@ class BoTongHop:
 def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
     """Tong hop so lieu theo cac cot duoc chi dinh."""
     return BoTongHop()._chon_mau_bang(df, theo)
-
-
-if __name__ == "__main__":
-    # Tao 2 bang nho gia lap de kiem tra logic gop
-    tn_mau = pd.DataFrame(
-        {
-            "CRASH DATE": ["01/01/2022", "01/01/2022", "15/05/2021"],
-            "CRASH TIME": ["08:00", "08:00", "10:00"],
-            "NUMBER OF PERSONS INJURED": [1, 0, 2],
-        }
-    )
-    tt_mau = pd.DataFrame(
-        {
-            "DATE": ["01/01/2022", "01/01/2022"],
-            "TIME": ["08:00", "09:00"],
-            "HourlyPrecipitation": [0.5, 0.0],
-            "DailySnowDepth": [150.0, 150.0],
-        }
-    )
-
-    kq = gop_du_lieu(tn_mau, tt_mau)
-    print("So dong sau gop:", len(kq))  # Phai ra 2 (bo dong nam 2021, khong no dong)
-    print("Cac cot sau gop:", list(kq.columns))  # Phai bo duoc cot DATE, TIME thua
-    print(kq)

@@ -1,8 +1,6 @@
 """Cac lop va ham dung de lam sach du lieu ve tai nan, thoi tiet"""
 
-from pathlib import Path
 import pandas as pd
-from pandas import DataFrame
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
 from .lop_co_so import BoLamSachDuLieu, BoKiemTraDauVao
 
@@ -183,7 +181,7 @@ class ThoiTiet(BoLamSachDuLieu):
         df[self.trang_thai] = nhan_quang_rao
 
         #Kiem tra thieu dieu kien
-        thieu_dieu_lien = (df[self.luong_mua].isna()| df[self.tam_nhin_xa].isna()| df[self.toc_do_gio].isna()| df[self.hien_tuong].isna())
+        thieu_dieu_kien = (df[self.luong_mua].isna()| df[self.tam_nhin_xa].isna()| df[self.toc_do_gio].isna()| df[self.hien_tuong].isna())
         
         #Kiem tra cac dieu kien
         mua_bat_loi = (df[self.luong_mua] > nguong_mua).fillna(False)
@@ -192,7 +190,7 @@ class ThoiTiet(BoLamSachDuLieu):
         hien_tuong_bat_loi = (df[self.hien_tuong] == "co hien tuong").fillna(False)
         dieu_kien_bat_loi = mua_bat_loi | tam_nhin_bat_loi | gio_bat_loi | hien_tuong_bat_loi
 
-        df.loc[thieu_dieu_lien & ~dieu_kien_bat_loi, self.trang_thai] = nhan_khong_ro
+        df.loc[thieu_dieu_kien & ~dieu_kien_bat_loi, self.trang_thai] = nhan_khong_ro
         df.loc[dieu_kien_bat_loi, self.trang_thai] = nhan_bat_loi
         return df
 
@@ -243,28 +241,39 @@ def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
     """Goi lam sach chung."""
     return _chon_bo_lam_sach(df).xu_ly(df)
 
-class ThongKe(BoLamSachDuLieu):
+class ThongKe:
     """Tinh thong ke truoc va sau khi lam sach."""
-    def __init__(self, cau_hinh: CauHinhDuAn) -> None:
-        super().__init__(cau_hinh)
+    def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
+        if cau_hinh is None:
+            self.cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
+        else:
+            self.cau_hinh = cau_hinh
         self.cot = self.cau_hinh.danh_sach_cot
+
+    def _kiem_tra_dau_vao(self, df: pd.DataFrame, cot_bat_buoc: list[str], cot_duoc_thieu: list[str] | None = None) -> None:
+        """Kiem tra bang du lieu va danh sach cot dau vao."""
+        BoKiemTraDauVao(cot_bat_buoc, cot_duoc_thieu).kiem_tra_dau_vao(df)
 
     def _chon_nhom_cot(self, df: pd.DataFrame)-> tuple[list[str], list[str]]:
         tai_nan = self.cot["cot_tai_nan"]["ngay_tai_nan"] in df.columns
         thoi_tiet = self.cot["cot_thoi_tiet"]["luong_mua"] in df.columns
         if thoi_tiet and tai_nan:
-            nhom = self.cot["cot_gop"]
+            khoa = "cot_gop"
         elif tai_nan:
-            nhom = self.cot["cot_tai_nan"]
+            khoa = "cot_tai_nan"
         else:
-            nhom = self.cot["cot_thoi_tiet"]
+            khoa = "cot_thoi_tiet"
+
+        if khoa not in self.cot:
+            raise KeyError(f"Thieu nhom cot {khoa} trong {self.cau_hinh!r}")
+        nhom = self.cot[khoa]
         cot_bat_buoc = [v for v in nhom.values() if isinstance(v, str)]
         cot_duoc_thieu = list(nhom.get("loai_xe_khong_bat_buoc", []))
         return cot_bat_buoc, cot_duoc_thieu
     
     def xu_ly(self, df: pd.DataFrame) -> pd.DataFrame:
         cot_bat_buoc, cot_duoc_thieu = self._chon_nhom_cot(df)
-        self.kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
+        self._kiem_tra_dau_vao(df, cot_bat_buoc, cot_duoc_thieu)
         return df
 
     def tinh_thong_ke(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:

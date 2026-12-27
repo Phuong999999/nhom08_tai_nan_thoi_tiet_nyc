@@ -82,6 +82,11 @@ class CauHinhDuAn:
                 dong.append(f"    - {h}")
         return "\n".join(dong)
 
+    def __repr__(self) -> str:
+        return (
+            f"CauHinhDuAn(duong_dan={getattr(self, 'duong_dan', 'cau_hinh.yaml')!r}, "
+            f"so_nhom_cot={len(self.danh_sach_cot)})"
+        )
 
 if __name__ == "__main__":
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")

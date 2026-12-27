@@ -133,7 +133,9 @@ def xu_ly_bieu_do(cau_hinh: CauHinhDuAn, log: logging.Logger) -> dict:
     duong_dan_bang = []
     bang=cau_hinh.bang
     for h in bang:
-        duong_dan = f"{cau_hinh.duong_dan["ket_qua"]["bang"]}/{bang[h]["ten"]}"
+        thu_muc = cau_hinh.duong_dan["ket_qua"]["bang"]
+        ten_tep = bang[h]["ten"]
+        duong_dan = f"{thu_muc}/{ten_tep}"
         tao_csv(duong_dan,(tong_hop(df_gop,bang[h]["theo"])))
         duong_dan_bang.append(duong_dan)
     _hoan_tat_giai_doan(log, "bieu-do", f"sinh ra {len(duong_dan_bieu_do)} bieu do gom: {duong_dan_bieu_do_str} bang gom: {duong_dan_bang}")
