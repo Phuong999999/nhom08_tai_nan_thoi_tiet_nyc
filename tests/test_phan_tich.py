@@ -9,7 +9,7 @@ from nyc_crash_weather.cau_hinh import CauHinhDuAn, THU_MUC_GOC
 
 DUONG_DAN_GOP = Path("tests/du_lieu_mau/gop_mau.csv")
 
-def test_phan_tich_cot_toan_gia_tri_thieu() -> None:
+def test_tra_loi_cau_hoi_cot_toan_gia_tri_thieu() -> None:
     """Test ca bien cot toan gia tri thieu cua phan tich."""
     cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
     df = pd.read_csv(DUONG_DAN_GOP)
@@ -18,7 +18,7 @@ def test_phan_tich_cot_toan_gia_tri_thieu() -> None:
     with pytest.raises(CotToanGiaTriThieuError):
         tra_loi_cau_hoi(df_cot_thieu)
 
-def test_phan_tich_bang_thuong() -> None:
+def test_tra_loi_cau_hoi_bang_thuong() -> None:
     """Test ca thuong cua phan tich."""
     df = pd.read_csv(DUONG_DAN_GOP)
     goc = df.copy()
