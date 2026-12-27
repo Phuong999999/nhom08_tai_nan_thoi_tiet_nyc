@@ -72,7 +72,7 @@ class PhanTichThuongVong(BoPhanTich):
         thuoc_nhom = df[self.trang_thai] == nhan
         tong_so_vu = int(thuoc_nhom.sum())
         if tong_so_vu == 0:
-            return 0.0
+            raise DuLieuRongError(f"Khong co vu va cham nao trong thoi tiet {nhan}.")
         co_tv = self._co_thuong_vong(df)
         so_vu_co_tv = int((co_tv & thuoc_nhom).sum())
         return round((so_vu_co_tv / tong_so_vu) * 100, 2)
@@ -129,10 +129,12 @@ class PhanTichPhuongTien(BoPhanTich):
         dem_quang_rao = self._dem_luot_nhom_phuong_tien(df, nhan["nhan_quang_rao"])
         tong_bat_loi = self._dem_tong_luot_nhom_pt(df, nhan["nhan_bat_loi"])
         tong_quang_rao = self._dem_tong_luot_nhom_pt(df, nhan["nhan_quang_rao"])
-        if tong_bat_loi.empty or tong_quang_rao.empty:
-            raise DuLieuRongError("Khong co vu thuong vong nao khi thoi tiet bat loi.")
-        dem_bat_loi = dem_bat_loi.reindex(tong_bat_loi.index, fill_value=0)
-        dem_quang_rao = dem_quang_rao.reindex(tong_quang_rao.index, fill_value=0)
+        if tong_bat_loi.empty:
+            raise DuLieuRongError("Khong co vu va cham co thuong vong nao trong thoi tiet bat loi.")
+        if tong_quang_rao.empty:
+            raise DuLieuRongError("Khong co vu va cham co thuong vong nao trong thoi tiet quang rao.")
+        dem_bat_loi = dem_bat_loi.reindex(tong_bat_loi.index).fillna(0)
+        dem_quang_rao = dem_quang_rao.reindex(tong_quang_rao.index).fillna(0)
         ty_le_bat_loi = (dem_bat_loi / tong_bat_loi) * 100
         ty_le_quang_rao = (dem_quang_rao / tong_quang_rao) * 100
         chenh = ty_le_bat_loi - ty_le_quang_rao

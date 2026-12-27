@@ -37,7 +37,7 @@ class CauHinhDuAn:
         """Kiem tra dict duong_dan co du 5 khoa: (raw, external, interim, processed, ket_qua) va noi dung cac khoa.
         Bao loi neu thieu noi dung hoac sai kieu du lieu"""
         if not isinstance(duong_dan,dict):
-            raise CauHinhError(f"Duong dan khong phai dict, dang co kieu du lieu {type(duong_dan)}")
+            raise ValueError(f"Duong dan khong phai dict, dang co kieu du lieu {type(duong_dan)}")
         for k in KHOA_DUONG_DAN.keys():
             if k not in duong_dan:
                 raise ValueError(f"Dict duong_dan thieu khoa {k}")

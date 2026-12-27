@@ -25,9 +25,6 @@ class ThieuCotError(DuLieuError):
 class CotToanGiaTriThieuError(DuLieuError):
     """Bang co cac cot bat buoc chua toan gia tri thieu"""
 
-class CauHinhError(DuAnError):
-    """Tep cau_hinh.yaml thieu hoac co gia tri khong hop le"""
-
 class BoNapDuLieu(ABC):
     """Lop truu tuong dinh nghia giao dien chung cho qua trinh nap du lieu"""
 
