@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
 import pandas as pd
-import numpy as np
 from pathlib import Path
+import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
+from matplotlib.axes import Axes
+from matplotlib.patches import Patch
 from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
 
 class DuAnError(Exception):
@@ -119,4 +122,53 @@ class BoPhanTich(ABC):
     @abstractmethod
     def phan_tich(self, df: pd.DataFrame) -> dict[str, object]:
         """Phan tich du lieu de tra loi cau hoi."""
-        
+
+class BoVeBieuDo(ABC):
+    """Lop ve truu tuong cho ve va luu bieu do."""
+    def __init__(self, cau_hinh: CauHinhDuAn | None = None) -> None:
+        if cau_hinh is None:
+            self.cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
+        else:
+            self.cau_hinh = cau_hinh
+        self.dpi = self.cau_hinh.bieu_do["dpi"]
+
+    @property
+    @abstractmethod
+    def cot_bat_buoc(self) -> list[str]:
+        """Tra ve cac cot ma du lieu dau vao phai co."""
+
+    @property
+    def cot_duoc_thieu(self) -> list[str]:
+        """Tra ve cac cot khong bat buoc."""
+        return []
+
+    @property
+    @abstractmethod
+    def danh_sach_bieu_do(self) -> dict[str, object]:
+        """Tra ve dict ten tep: ham ve bieu do tuong ung."""
+
+    def _tao_khung(self, kich_thuoc: tuple[float, float], tieu_de: str) -> tuple[Figure, Axes]:
+        """Tao khung bieu do ngang voi dinh dang dung chung."""
+        fig, ax = plt.subplots(figsize=kich_thuoc, layout="constrained")
+        ax.set_title(tieu_de)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", linestyle="--", alpha=0.6)
+        ax.set_axisbelow(True)
+        return fig, ax
+
+    def _luu(self, fig: Figure, duong_dan: Path) -> Path:
+        """Luu bieu do vao duong dan roi dong figure."""
+        fig.savefig(duong_dan, dpi=self.dpi, bbox_inches="tight")
+        plt.close(fig)
+        return duong_dan
+
+    def ve_tat_ca(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+        """Kiem tra dau vao, ve va luu tat ca bieu do."""
+        BoKiemTraDauVao(self.cot_bat_buoc, self.cot_duoc_thieu).kiem_tra_dau_vao(df)
+        thu_muc = Path(thu_muc_ra)
+        thu_muc.mkdir(parents=True, exist_ok=True)
+        return [
+            self._luu(ham_ve(df), thu_muc / ten)
+            for ten, ham_ve in self.danh_sach_bieu_do.items()
+        ]

@@ -1,23 +1,17 @@
 import pandas as pd
 from pathlib import Path
-import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
-from matplotlib.axes import Axes
 from matplotlib.patches import Patch
-from .cau_hinh import CauHinhDuAn, THU_MUC_GOC
-from .lop_co_so import BoKiemTraDauVao
+from .cau_hinh import CauHinhDuAn
+from .lop_co_so import BoVeBieuDo
 from .phan_tich import tong_hop
 
 
-class TrinhVeBieuDo:
+class TrinhVeBieuDo(BoVeBieuDo):
     """Lop dung de ve va luu bieu do vao thu muc ra."""
 
     def __init__(self, cau_hinh: CauHinhDuAn | None = None):
-        if cau_hinh is None:
-            self.cau_hinh = CauHinhDuAn.tu_yaml(THU_MUC_GOC / "cau_hinh.yaml")
-        else:
-            self.cau_hinh = cau_hinh
-        self.dpi = self.cau_hinh.bieu_do["dpi"]
+        super().__init__(cau_hinh)
         self.cot = self.cau_hinh.danh_sach_cot["cot_gop"]
         self.dieu_kien = [
             self.cot["luong_mua"],
@@ -41,11 +35,10 @@ class TrinhVeBieuDo:
         """Tra ve danh sach cot bat buoc dung cho kiem tra dau vao."""
         return [*self.phuong_tien, *self.dieu_kien, self.trang_thai]
 
-    def _tao_khung(self, kich_thuoc: tuple[int, int], tieu_de: str) -> tuple[Figure, Axes]:
-        """Tao fig va ax moi theo kich thuoc trong cau hinh, dat tieu de."""
-        fig, ax = plt.subplots(figsize=kich_thuoc, layout="constrained")
-        ax.set_title(tieu_de)
-        return fig, ax
+    @property
+    def cot_duoc_thieu(self) -> list[str]:
+        """Tra ve cac cot phuong tien khong bat buoc."""
+        return self.phuong_tien_duoc_thieu
 
     def _ve_ty_le_thuong_vong_theo_trang_thai_tt(self, df: pd.DataFrame) -> Figure:
         """Ve bieu do ty le tai nan co thuong vong theo bat loi va quang rao, tra ve fig."""
@@ -59,20 +52,16 @@ class TrinhVeBieuDo:
             ten_thoi_tiet.get(str(ten), str(ten).capitalize()) for ten in bang_s["trang_thai_thoi_tiet"]
         ]
         fig, ax = self._tao_khung(
-            (7, 5),
-            "Biểu đồ tỷ lệ tai nạn có thương vong trong thời tiết bất lợi và thời tiết quang ráo (theo vụ)",
+            (7, 3.5),
+            "Biểu đồ tỷ lệ va chạm có thương vong trong thời tiết bất lợi và thời tiết quang ráo \n tại thành phố New York, 2022 (theo vụ)",
         )
         bars = ax.barh(
             truc_y, bang_s["ty_le_co_thuong_vong"], height=0.3, color=self.mau_mac_dinh
         )
         ax.set_ylim(-0.45, 1.3)
-        ax.set_xlim(0, 52)
-        ax.spines[["top", "right", "left"]].set_visible(False)
-        ax.tick_params(axis="y", length=0)
-        ax.grid(axis="x", linestyle="--", alpha=0.6)
-        ax.set_xlabel("Tỉ lệ vụ tai nạn có thương vong (%)")
+        ax.set_xlim(0, max(bang_s["ty_le_co_thuong_vong"].max() * 1.35, 1))
+        ax.set_xlabel("Tỷ lệ vụ tai nạn có thương vong (%)")
         ax.bar_label(bars, fmt="%.2f%%", padding=5)
-        ax.set_axisbelow(True)
         return fig
 
     def _ve_ty_le_tv_theo_dieu_kien_tt(self, df: pd.DataFrame) -> Figure:
@@ -94,7 +83,7 @@ class TrinhVeBieuDo:
         ]
         fig, ax = self._tao_khung(
             (10, 5),
-            "Biểu đồ thống kê tỷ lệ vụ tai nạn có thương vong theo từng nhóm điều kiện thời tiết (theo vụ)",
+            "Biểu đồ tỷ lệ va chạm có thương vong \n theo từng nhóm điều kiện thời tiết tại thành phố New York, 2022 (theo vụ)",
         )
         bar = ax.barh(
             truc_y,
@@ -102,27 +91,14 @@ class TrinhVeBieuDo:
             color=[self.mau_phu, self.mau_phu, self.mau_chinh],
             height=0.5,
         )
-        ax.set_xlim(0, 52)
+        ax.set_xlim(0, max(bang["ty_le_co_thuong_vong"].max() * 1.35, 1))
         ax.set_xlabel("Tỷ lệ tai nạn có thương vong (%)")
-        ax.grid(axis="x", linestyle="--", alpha=0.6)
-        ax.set_axisbelow(True)
         ax.bar_label(bar, fmt="%.2f%%", padding=20)
         qr = (bang.loc[bang["dieu_kien_thoi_tiet"] == "quang rao", "ty_le_co_thuong_vong"]).iloc[0]
         ax.axvline(qr, color=self.mau_duong, linestyle="--", label="Quang ráo")
-        x_moc = qr
-        ax.text(
-            x_moc - 2.3,
-            0.02,
-            f"{x_moc:.2f}%",
-            transform=ax.get_xaxis_transform(),
-            ha="center",
-            va="bottom",
-        )
-        ax.spines[["top", "right", "left"]].set_visible(False)
-        ax.tick_params(axis="y", length=0)
         ax.legend(
             handles=[ax.lines[0], Patch(color=self.mau_phu), Patch(color=self.mau_chinh)],
-            labels=["Mốc quang ráo", "Tỉ lệ thấp hơn quang ráo", "Tỉ lệ cao hơn quang ráo"],
+            labels=[f"Mốc quang ráo ({qr:.2f}%)", "Tỷ lệ thấp hơn quang ráo", "Tỷ lệ cao hơn quang ráo"],
             loc="center",
             bbox_to_anchor=(0.45, -0.17),
             frameon=False,
@@ -147,21 +123,18 @@ class TrinhVeBieuDo:
         ]
         fig, ax = self._tao_khung(
             (10, 5),
-            "Biểu đồ chênh lệch giữa tỉ lệ thương vong khi bất lợi và khi quang ráo (theo lượt)",
+            "Biểu đồ chênh lệch của tỷ lệ thương vong khi bất lợi so với khi quang ráo \n giữa các nhóm phương tiện tại thành phố New York, 2022 (theo lượt)",
         )
         mau = [
             self.mau_chinh if v > 0 else self.mau_phu
             for v in bang["chenh_lech_giua_bat_loi_va_quang_rao"]
         ]
         cot = ax.barh(truc_y, bang["chenh_lech_giua_bat_loi_va_quang_rao"], color=mau)
-        ax.bar_label(cot, fmt="%+.2f", padding=4)
+        ax.bar_label(cot, fmt="%+.2f%%", padding=4)
         ax.axvline(0, lw=1)
-        ax.set_xlim(-4, 4)
+        bien = max(bang["chenh_lech_giua_bat_loi_va_quang_rao"].abs().max() * 1.25, 1)
+        ax.set_xlim(-bien, bien)
         ax.set_xlabel("Chênh lệch (%)")
-        ax.spines[["top", "right", "left"]].set_visible(False)
-        ax.grid(axis="x", linestyle="--", alpha=0.6)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="y", length=0)
         ax.legend(
             handles=[Patch(color=self.mau_chinh), Patch(color=self.mau_phu)],
             labels=["Tăng", "Giảm"],
@@ -175,12 +148,11 @@ class TrinhVeBieuDo:
     def _ve_co_cau_nhom_phuong_tien(self, df: pd.DataFrame) -> Figure:
         """Ve bieu do co cau nhom phuong tien gay tai nan co thuong vong trong thoi tiet bat loi, tra ve fig."""
         bang_ty_trong = tong_hop(df, [*self.phuong_tien])[::-1].reset_index(drop=True)
-        dung_dau = float(bang_ty_trong.iloc[-1, 2])
         ten_nhom_pt = {
             "xe buyt": "Xe buýt",
             "xe tai dau keo": "Xe tải đầu kéo",
             "xe dich vu": "Xe dịch vụ",
-            "xe ban tai van": "Xe bán tải / van",
+            "xe ban tai van": "Xe bán tải/ van",
             "xe hai banh": "Xe hai bánh",
             "con lai": "Còn lại",
             "xe con ca nhan": "Xe con cá nhân",
@@ -191,26 +163,17 @@ class TrinhVeBieuDo:
         ]
         fig, ax = self._tao_khung(
             (7, 4),
-            "Biểu đồ cơ cấu nhóm phương tiện gây tai nạn có thương vong trong thời tiết bất lợi (theo lượt)",
+            "Biểu đồ cơ cấu nhóm phương tiện tham gia va chạm có thương vong trong thời tiết bất lợi \n tại thành phố New York, 2022 (theo lượt)",
         )
         bars_tt = ax.barh(
             truc_y, bang_ty_trong["ty_trong"], color=self.mau_phu
         )
         bars_tt[-1].set_facecolor(self.mau_chinh)
         ax.bar_label(bars_tt, fmt="%.2f%%", padding=4)
-        ax.set_xlim(0, dung_dau + 10)
+        ax.set_xlim(0, bang_ty_trong["ty_trong"].max() + 10)
         ax.spines[["top", "right", "left"]].set_visible(False)
         ax.set_xlabel("Tỷ trọng các nhóm phương tiện (%)")
-        ax.grid(axis="x", linestyle="--", alpha=0.6)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="y", length=0)
         return fig
-
-    def _luu(self, fig: Figure, duong_dan: Path) -> Path:
-        """Nhan fig tu ham ve, luu tep bieu do vao duong dan."""
-        fig.savefig(duong_dan, dpi=self.dpi, bbox_inches="tight")
-        plt.close(fig)
-        return duong_dan
 
     @property
     def danh_sach_bieu_do(self) -> dict[str, object]:
@@ -221,16 +184,6 @@ class TrinhVeBieuDo:
             self.ten_bieu_do["h3"]: self._ve_ty_le_nhom_phuong_tien,
             self.ten_bieu_do["h4"]: self._ve_co_cau_nhom_phuong_tien,
         }
-
-    def ve_tat_ca(self, df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-        """Ham kiem tra dau vao, ve va luu tat ca bieu do."""
-        BoKiemTraDauVao(self.cot_bat_buoc, self.phuong_tien_duoc_thieu).kiem_tra_dau_vao(df)
-        thu_muc = Path(thu_muc_ra)
-        thu_muc.mkdir(parents=True, exist_ok=True)
-        return [
-            self._luu(ham_ve(df), thu_muc / ten) for ten, ham_ve in self.danh_sach_bieu_do.items()
-        ]
-
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     """Ve bieu do theo du lieu tong hop tu df va luu bieu do da ve vao thu muc ra."""
