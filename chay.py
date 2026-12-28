@@ -21,7 +21,7 @@ def main() -> int:
                  "bieu-do": xu_ly_bieu_do,
                  "tat-ca": tao_tom_tat_json}
     try:
-        cau_hinh = CauHinhDuAn.tu_yaml(args.cau_hinh)
+        cau_hinh = CauHinhDuAn.tu_yaml(Path(args.cau_hinh))
         dieu_phoi[args.giai_doan](cau_hinh, logger)
         return 0
     except Exception as exc:
