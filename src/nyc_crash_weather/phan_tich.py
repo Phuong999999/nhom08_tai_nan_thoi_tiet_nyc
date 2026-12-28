@@ -281,11 +281,11 @@ class BoTongHop:
                     "tong_luot_quang_rao": tong_qr,
                     "ty_le_bat_loi": round(ty_le_bl, 2),
                     "ty_le_quang_rao": round(ty_le_qr, 2),
-                    "chenh_lech_giua_bat_loi_va_quang_rao": round(ty_le_bl - ty_le_qr, 4),
+                    "chenh_lech_bat_loi_so_voi_quang_rao": round(ty_le_bl - ty_le_qr, 4),
                 },
                 index=rong.index
             )
-            .sort_values("chenh_lech_giua_bat_loi_va_quang_rao", ascending=False)
+            .sort_values("chenh_lech_bat_loi_so_voi_quang_rao", ascending=False)
             .reset_index()
         )
 

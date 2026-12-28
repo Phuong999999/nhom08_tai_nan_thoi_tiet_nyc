@@ -30,13 +30,13 @@ def test_tra_loi_cau_hoi_bang_thuong() -> None:
         "ty_le_thuong_vong_quang_rao",
         "chenh_lech_ty_le",
         "nhom_phuong_tien_cao_nhat",
-        "chenh_lech_giua_bat_loi_va_quang_rao_cao_nhat",
+        "chenh_lech_bat_loi_so_voi_quang_rao_cao_nhat",
     }
     assert isinstance(kq["ty_le_thuong_vong_bat_loi"], float)
     assert isinstance(kq["ty_le_thuong_vong_quang_rao"], float)
     assert isinstance(kq["chenh_lech_ty_le"], float)
     assert isinstance(kq["nhom_phuong_tien_cao_nhat"], str)
-    assert isinstance(kq["chenh_lech_giua_bat_loi_va_quang_rao_cao_nhat"], float)
+    assert isinstance(kq["chenh_lech_bat_loi_so_voi_quang_rao_cao_nhat"], float)
 
 def test_tong_hop_bang_thieu_cot() -> None:
     """Test ca bien bang thieu cot cua tong hop."""
