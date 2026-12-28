@@ -141,7 +141,7 @@ class PhanTichPhuongTien(BoPhanTich):
         nhom_lon_nhat, chenh_lech_lon_nhat = max(chenh.items(), key=self._lay_gia_tri)
         return {
             "nhom_phuong_tien_cao_nhat": nhom_lon_nhat,
-            "chenh_lech_giua_bat_loi_va_quang_rao_cao_nhat": round(chenh_lech_lon_nhat, 2),
+            "chenh_lech_bat_loi_so_voi_quang_rao_cao_nhat": round(chenh_lech_lon_nhat, 2),
         }
 
 
