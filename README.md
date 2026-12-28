@@ -10,7 +10,7 @@ Trong năm 2022 tại Thành phố New York, tỷ lệ vụ va chạm giao thôn
 ## Cách chạy
 ### **Bước 1. Sao chép kho mã (nếu chưa có trên máy)**
 ```bash
-git clone [https://github.com/Phuong999999/nhom08_tai_nan_thoi_tiet_nyc.git](https://github.com/Phuong999999/nhom08_tai_nan_thoi_tiet_nyc.git)
+git clone https://github.com/Phuong999999/nhom08_tai_nan_thoi_tiet_nyc.git
 cd nhom08_tai_nan_thoi_tiet_nyc
 ```
 ### **Bước 2. Tạo và kích hoạt môi trường ảo**
