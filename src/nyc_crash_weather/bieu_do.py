@@ -127,12 +127,12 @@ class TrinhVeBieuDo(BoVeBieuDo):
         )
         mau = [
             self.mau_chinh if v > 0 else self.mau_phu
-            for v in bang["chenh_lech_giua_bat_loi_va_quang_rao"]
+            for v in bang["chenh_lech_bat_loi_so_voi_quang_rao"]
         ]
-        cot = ax.barh(truc_y, bang["chenh_lech_giua_bat_loi_va_quang_rao"], color=mau)
+        cot = ax.barh(truc_y, bang["chenh_lech_bat_loi_so_voi_quang_rao"], color=mau)
         ax.bar_label(cot, fmt="%+.2f%%", padding=4)
         ax.axvline(0, lw=1)
-        bien = max(bang["chenh_lech_giua_bat_loi_va_quang_rao"].abs().max() * 1.25, 1)
+        bien = max(bang["chenh_lech_bat_loi_so_voi_quang_rao"].abs().max() * 1.25, 1)
         ax.set_xlim(-bien, bien)
         ax.set_xlabel("Chênh lệch (%)")
         ax.legend(
